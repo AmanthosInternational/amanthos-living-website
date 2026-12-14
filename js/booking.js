@@ -1633,7 +1633,7 @@ if (confirmBtn) {
         if (data.paymentRequired === false) {
           showFreeBookingConfirmation(data.confirmationId, email);
         } else if (data.paymentLink) {
-          showPaymentStep(data.confirmationId, data.paymentLink, email, data);
+          goToPayment(data.paymentLink, email, data);
         } else {
           showPaymentRetry(data.confirmationId, email, data);
         }
@@ -1720,149 +1720,6 @@ function showFreeBookingConfirmation(confirmationId, email) {
   paymentSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-function pollPaymentStatus(reservationId, bookingId, paymentSection, confirmationId, attempt) {
-  attempt = attempt || 0;
-  var maxAttempts = 18; // 18 × 10s = 3 minutes of polling
-  var checkingText = window.t ? window.t('booking.checking_payment') : '';
-  if (!checkingText || checkingText === 'booking.checking_payment') checkingText = 'Checking payment status...';
-
-  // Update the button text with attempt count
-  var payBtn = document.getElementById('payNowBtn');
-  if (payBtn) {
-    payBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin .7s linear infinite"><circle cx="12" cy="12" r="10"/></svg> ' + checkingText + ' (' + (attempt + 1) + '/' + maxAttempts + ')';
-  }
-
-  fetch(API_BASE + '/api/check-payment', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reservationId: reservationId, bookingId: bookingId }),
-    mode: 'cors',
-  })
-  .then(function (res) { return res.json(); })
-  .then(function (data) {
-    if (data.paid) {
-      // Payment confirmed!
-      var html = '';
-      html += '<div class="payment-step-success" style="border-left:4px solid #059669;background:#ECFDF5;">';
-      html += '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
-      html += '<div>';
-      html += '<h4 style="color:#065F46;">' + (window.t ? window.t('booking.payment_success') : 'Payment Successful \u2014 Reservation Confirmed!') + '</h4>';
-      html += '<p style="font-size:.85rem;color:#059669;margin-top:.25rem;">' + (window.t ? window.t('booking.confirmation_email_sent') : 'A confirmation email has been sent to you.') + '</p>';
-      html += '</div>';
-      html += '</div>';
-      paymentSection.innerHTML = html;
-      gtmPush('payment_completed', { booking_id: bookingId });
-    } else if (attempt < maxAttempts - 1) {
-      // Keep polling
-      setTimeout(function () {
-        pollPaymentStatus(reservationId, bookingId, paymentSection, confirmationId, attempt + 1);
-      }, 10000);
-    } else {
-      // Max attempts reached — show manual options (do NOT auto-cancel)
-      showPaymentUncertain(reservationId, bookingId, paymentSection, confirmationId);
-    }
-  })
-  .catch(function (err) {
-    console.error('Check payment error:', err);
-    // On network error, keep trying
-    if (attempt < maxAttempts - 1) {
-      setTimeout(function () {
-        pollPaymentStatus(reservationId, bookingId, paymentSection, confirmationId, attempt + 1);
-      }, 10000);
-    } else {
-      showPaymentUncertain(reservationId, bookingId, paymentSection, confirmationId);
-    }
-  });
-}
-
-function showPaymentUncertain(reservationId, bookingId, paymentSection, confirmationId) {
-  var html = '';
-  html += '<div class="payment-step-success" style="border-left:4px solid #F59E0B;background:#FFFBEB;">';
-  html += '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
-  html += '<div>';
-  html += '<h4 style="color:#92400E;">Payment Not Yet Confirmed</h4>';
-  html += '<p style="font-size:.85rem;color:#B45309;margin-top:.25rem;">If you completed the payment, it may take a moment to process. You can keep checking or contact us.</p>';
-  html += '</div>';
-  html += '</div>';
-  html += '<div class="payment-step-action" style="text-align:center;padding:1.5rem;">';
-  html += '<button class="btn btn-accent btn-lg" id="keepCheckingBtn" style="font-size:1rem;padding:.85rem 2rem;cursor:pointer;border:none;margin-bottom:.75rem;">';
-  html += 'Keep Checking';
-  html += '</button>';
-  html += '<br>';
-  html += '<button class="btn btn-lg" id="cancelReservationBtn" style="font-size:.9rem;padding:.65rem 1.5rem;cursor:pointer;border:1px solid #DC2626;background:transparent;color:#DC2626;border-radius:8px;margin-top:.5rem;">';
-  html += 'I Did Not Pay \u2014 Cancel Reservation';
-  html += '</button>';
-  html += '<p style="font-size:.82rem;color:var(--color-text-muted);margin-top:1rem;">' + (window.t ? window.t('booking.or_contact') : 'Or contact us:') + ' <a href="mailto:info@amanthosliving.com" style="color:var(--color-primary);">info@amanthosliving.com</a></p>';
-  html += '</div>';
-  paymentSection.innerHTML = html;
-
-  var keepBtn = document.getElementById('keepCheckingBtn');
-  if (keepBtn) {
-    keepBtn.addEventListener('click', function () {
-      // Restart polling for another 3 minutes
-      pollPaymentStatus(reservationId, bookingId, paymentSection, confirmationId, 0);
-    });
-  }
-
-  var cancelBtn = document.getElementById('cancelReservationBtn');
-  if (cancelBtn) {
-    cancelBtn.addEventListener('click', function () {
-      cancelUnpaidBooking(reservationId, bookingId, paymentSection);
-    });
-  }
-}
-
-function cancelUnpaidBooking(reservationId, bookingId, paymentSection, totalPrice, currency) {
-  fetch(API_BASE + '/api/cancel-booking', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reservationId: reservationId, bookingId: bookingId }),
-    mode: 'cors',
-  })
-  .then(function (res) { return res.json(); })
-  .then(function (data) {
-    if (data.cancelled) {
-      var html = '';
-      html += '<div class="payment-step-success" style="border-left:4px solid #DC2626;background:#FEF2F2;">';
-      html += '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>';
-      html += '<div>';
-      html += '<h4 style="color:#991B1B;">' + (window.t ? window.t('booking.cancelled_title') : 'Reservation Cancelled') + '</h4>';
-      html += '<p style="font-size:.85rem;color:#DC2626;margin-top:.25rem;">' + (window.t ? window.t('booking.cancelled_no_payment') : 'Payment was not completed. Your reservation has been cancelled.') + '</p>';
-      html += '</div>';
-      html += '</div>';
-      html += '<div class="payment-step-action" style="text-align:center;padding:1.5rem;">';
-      html += '<p style="font-weight:500;color:var(--color-text);margin-bottom:1rem;">' + (window.t ? window.t('booking.cancelled_rebook') : 'You can make a new reservation at any time.') + '</p>';
-      html += '<button class="btn btn-accent btn-lg" id="rebookBtn" style="font-size:1rem;padding:.85rem 2rem;cursor:pointer;border:none;">';
-      html += (window.t ? window.t('booking.search_again') : 'Search Again');
-      html += '</button>';
-      html += '</div>';
-      paymentSection.innerHTML = html;
-
-      var rebookBtn = document.getElementById('rebookBtn');
-      if (rebookBtn) {
-        rebookBtn.addEventListener('click', function () {
-          resetBookingFlow();
-        });
-      }
-      gtmPush('booking_cancelled_no_payment', { booking_id: bookingId, reservation_id: reservationId });
-    } else if (data.reason === 'paid') {
-      var html2 = '';
-      html2 += '<div class="payment-step-success" style="border-left:4px solid #059669;background:#ECFDF5;">';
-      html2 += '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
-      html2 += '<div>';
-      html2 += '<h4 style="color:#065F46;">' + (window.t ? window.t('booking.payment_success') : 'Payment Successful \u2014 Reservation Confirmed!') + '</h4>';
-      html2 += '<p style="font-size:.85rem;color:#059669;margin-top:.25rem;">' + (window.t ? window.t('booking.confirmation_email_sent') : 'A confirmation email has been sent to you.') + '</p>';
-      html2 += '</div>';
-      html2 += '</div>';
-      paymentSection.innerHTML = html2;
-      gtmPush('payment_completed', { booking_id: bookingId, total_price: totalPrice, currency: currency });
-    }
-  })
-  .catch(function (err) {
-    console.error('Cancel booking error:', err);
-  });
-}
-
 function resetBookingFlow() {
   selectedOffer = null;
   currentOffers = [];
@@ -1893,199 +1750,19 @@ function resetBookingFlow() {
   if (bb) bb.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
-function showPaymentStep(confirmationId, paymentLink, email, bookingData) {
-  gtmPush('payment_initiated', { booking_id: confirmationId });
-  if (bookingStatus) bookingStatus.style.display = 'none';
-  var paymentSection = getOrCreatePaymentSection();
-  var confirmMsg = window.t ? window.t('booking.payment_confirmed_id', { id: confirmationId }) : 'Reservation created — Reference: ' + confirmationId;
-  var paymentMsg = window.t ? window.t('booking.payment_instruction') : 'Please complete your payment now to confirm your reservation. Click the button below to pay securely.';
-  var payBtnText = window.t ? window.t('booking.pay_now') : 'Complete Payment Now';
-  var emailNote = window.t ? window.t('booking.payment_email_note', { email: email }) : 'After successful payment, you will receive a booking confirmation at ' + email + '.';
-  var secureNote = window.t ? window.t('booking.payment_secure_note') : 'A secure payment window will open. Please complete the payment there.';
-  var reservationId = bookingData.reservationId || '';
-
-  var totalText = '';
-  var discTotal = getDiscountedTotal();
-  if (discTotal) {
-    totalText = discTotal.currency + ' ' + discTotal.amount.toFixed(2);
-  } else if (selectedOffer && selectedOffer.totalGrossAmount) {
-    var fullAmount = selectedOffer.totalGrossAmount.amount + getExtrasTotal();
-    totalText = (selectedOffer.totalGrossAmount.currency || 'CHF') + ' ' + fullAmount.toFixed(2);
-  }
-
-  var html = '';
-  // Warning banner: booking NOT confirmed
-  html += '<div style="background:#FEE2E2;border:2px solid #DC2626;border-radius:12px;padding:1rem 1.25rem;margin-bottom:1rem;text-align:center;">';
-  html += '<p style="color:#DC2626;font-weight:800;font-size:1.05rem;margin:0;">';
-  html += '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#DC2626" stroke-width="2.5" style="vertical-align:middle;margin-right:.4rem;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
-  var notConfirmedText = window.t ? window.t('booking.not_confirmed_yet') : '';
-  if (!notConfirmedText || notConfirmedText === 'booking.not_confirmed_yet') notConfirmedText = 'You do not have a valid booking yet!';
-  html += escapeHtml(notConfirmedText);
-  html += '</p>';
-  var cancelWarningText = window.t ? window.t('booking.will_be_cancelled') : '';
-  if (!cancelWarningText || cancelWarningText === 'booking.will_be_cancelled') cancelWarningText = 'Without payment, the booking will be cancelled in 10 minutes.';
-  html += '<p style="color:#991B1B;font-size:.85rem;margin:.4rem 0 0;">' + escapeHtml(cancelWarningText) + '</p>';
-  html += '</div>';
-  // Reservation reference
-  html += '<div class="payment-step-success" style="border-left:4px solid #F59E0B;background:#FFFBEB;">';
-  html += '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
-  html += '<div>';
-  html += '<h4 style="color:#92400E;">' + escapeHtml(confirmMsg) + '</h4>';
-  html += '<p style="font-size:.82rem;color:#B45309;margin-top:.25rem;">' + escapeHtml(email) + '</p>';
-  html += '</div>';
-  html += '</div>';
-  // Payment action area
-  html += '<div class="payment-step-action">';
-  var stepText = window.t ? window.t('booking.payment_step_indicator') : '';
-  if (!stepText || stepText === 'booking.payment_step_indicator') stepText = 'Step 2 of 2 \u2014 Payment';
-  html += '<p style="font-size:.8rem;color:var(--color-text-muted);margin-bottom:.5rem;font-weight:600;letter-spacing:.5px;">' + escapeHtml(stepText) + '</p>';
-  html += '<p class="payment-instruction" style="font-weight:600;color:var(--color-text);margin-bottom:.75rem;font-size:1.05rem;">' + escapeHtml(paymentMsg) + '</p>';
-  if (totalText) {
-    html += '<p style="font-size:1.8rem;font-weight:800;color:var(--color-primary);font-family:var(--font-heading);margin:.75rem 0;letter-spacing:-.5px;">' + escapeHtml(totalText) + '</p>';
-  }
-  html += '<style>@keyframes pulse-pay{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}</style>';
-  html += '<button id="payNowBtn" class="btn btn-accent btn-lg payment-btn" style="font-size:1.15rem;padding:1.1rem 2.5rem;font-weight:700;cursor:pointer;border:none;animation:pulse-pay 2s ease-in-out infinite;box-shadow:0 4px 14px rgba(0,0,0,.15);">';
-  html += '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>';
-  html += ' ' + escapeHtml(payBtnText);
-  html += '</button>';
-  html += '<p class="payment-secure-note" style="margin-top:1rem;">';
-  html += '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> ';
-  html += escapeHtml(secureNote);
-  html += '</p>';
-  html += '<p class="payment-email-note">' + escapeHtml(emailNote) + '</p>';
-  html += '</div>';
-  paymentSection.innerHTML = html;
-  paymentSection.style.display = 'block';
-  paymentSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-
-  var payBtn = document.getElementById('payNowBtn');
-  if (payBtn) {
-    payBtn.addEventListener('click', function () {
-      // Validate payment link is from trusted domain
-      var ALLOWED_PAYMENT_HOSTS = ['eu.adyen.link', 'checkout.adyen.com', 'checkoutshopper-live.adyen.com'];
-      try {
-        var linkUrl = new URL(paymentLink);
-        if (linkUrl.protocol !== 'https:') {
-          console.error('Payment URL must be HTTPS'); return;
-        }
-        if (ALLOWED_PAYMENT_HOSTS.indexOf(linkUrl.hostname) === -1) {
-          console.error('Untrusted payment domain: ' + linkUrl.hostname); return;
-        }
-      } catch (e) { console.error('Invalid payment URL'); return; }
-
-      // Mobile: redirect directly (popups are blocked on most mobile browsers)
-      var isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || window.innerWidth < 768;
-      if (isMobile) {
-        window.location.href = paymentLink;
-        return;
-      }
-
-      // Desktop: open popup
-      var popup = window.open(paymentLink, 'amanthos_payment', 'width=900,height=700,scrollbars=yes,resizable=yes');
-      if (!popup || popup.closed) {
-        window.location.href = paymentLink;
-        return;
-      }
-      payBtn.disabled = true;
-      payBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin .7s linear infinite"><circle cx="12" cy="12" r="10"/></svg> ' + (window.t ? window.t('booking.waiting_for_payment') : 'Waiting for payment...');
-      var pollTimer = setInterval(function () {
-        if (popup.closed) {
-          clearInterval(pollTimer);
-          // Poll payment status instead of cancelling immediately
-          pollPaymentStatus(reservationId, confirmationId, paymentSection, confirmationId, 0, bookingData.total_price, bookingData.currency);
-        }
-      }, 2000);
-    });
-  }
-}
-
-function pollPaymentStatus(reservationId, bookingId, paymentSection, confirmationId, attempt, totalPrice, currency) {
-  attempt = attempt || 0;
-  var maxAttempts = 18; // 18 × 10s = 3 minutes of polling
-  var checkingText = window.t ? window.t('booking.checking_payment') : '';
-  if (!checkingText || checkingText === 'booking.checking_payment') checkingText = 'Checking payment status...';
-
-  var payBtn = document.getElementById('payNowBtn');
-  if (payBtn) {
-    payBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="animation:spin .7s linear infinite"><circle cx="12" cy="12" r="10"/></svg> ' + checkingText + ' (' + (attempt + 1) + '/' + maxAttempts + ')';
-  }
-
-  fetch(API_BASE + '/api/check-payment', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reservationId: reservationId, bookingId: bookingId }),
-    mode: 'cors',
-  })
-  .then(function (res) { return res.json(); })
-  .then(function (data) {
-    if (data.paid) {
-      var html = '';
-      html += '<div class="payment-step-success" style="border-left:4px solid #059669;background:#ECFDF5;">';
-      html += '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
-      html += '<div>';
-      html += '<h4 style="color:#065F46;">' + (window.t ? window.t('booking.payment_success') : 'Payment Successful — Reservation Confirmed!') + '</h4>';
-      html += '<p style="font-size:.85rem;color:#059669;margin-top:.25rem;">' + (window.t ? window.t('booking.confirmation_email_sent') : 'A confirmation email has been sent to you.') + '</p>';
-      html += '</div>';
-      html += '</div>';
-      paymentSection.innerHTML = html;
-      // total_price und currency aus den bestaetigten Daten (Bauplan
-      // kauf-nach-zahlung, K7): payment_completed traegt den Betrag jetzt mit,
-      // fuer Meta Purchase (eventID) und den Ads-Conversion-Tag.
-      gtmPush('payment_completed', { booking_id: bookingId, total_price: totalPrice, currency: currency });
-    } else if (attempt < maxAttempts - 1) {
-      setTimeout(function () {
-        pollPaymentStatus(reservationId, bookingId, paymentSection, confirmationId, attempt + 1, totalPrice, currency);
-      }, 10000);
-    } else {
-      showPaymentUncertain(reservationId, bookingId, paymentSection, confirmationId, totalPrice, currency);
-    }
-  })
-  .catch(function (err) {
-    console.error('Check payment error:', err);
-    if (attempt < maxAttempts - 1) {
-      setTimeout(function () {
-        pollPaymentStatus(reservationId, bookingId, paymentSection, confirmationId, attempt + 1, totalPrice, currency);
-      }, 10000);
-    } else {
-      showPaymentUncertain(reservationId, bookingId, paymentSection, confirmationId, totalPrice, currency);
-    }
+// Direkt zur Zahlung, im selben Tab (js/zahlung.js). Ohne brauchbaren Link bleibt der
+// Knopf, der einen neuen Link anfordert.
+function goToPayment(paymentLink, email, bookingData) {
+  gtmPush('payment_initiated', { booking_id: bookingData.confirmationId });
+  var gestartet = window.amZahlung && window.amZahlung.starten({
+    res: bookingData.reservationId || '',
+    buchung: bookingData.confirmationId || '',
+    haus: bookingData.propertyId || searchParams.propertyId || '',
+    link: paymentLink,
+    betrag: bookingData.total_price,
+    waehrung: bookingData.currency
   });
-}
-
-function showPaymentUncertain(reservationId, bookingId, paymentSection, confirmationId, totalPrice, currency) {
-  var html = '';
-  html += '<div class="payment-step-success" style="border-left:4px solid #F59E0B;background:#FFFBEB;">';
-  html += '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#F59E0B" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
-  html += '<div>';
-  html += '<h4 style="color:#92400E;">' + (window.t ? window.t('booking.payment_not_confirmed_yet') : 'Payment not yet confirmed') + '</h4>';
-  html += '<p style="font-size:.85rem;color:#B45309;margin-top:.25rem;">' + (window.t ? window.t('booking.payment_processing_wait') : 'If you have paid, processing may take a moment. You can keep checking or contact us.') + '</p>';
-  html += '</div>';
-  html += '</div>';
-  html += '<div class="payment-step-action" style="text-align:center;padding:1.5rem;">';
-  html += '<button class="btn btn-accent btn-lg" id="keepCheckingBtn" style="font-size:1rem;padding:.85rem 2rem;cursor:pointer;border:none;margin-bottom:.75rem;">';
-  html += (window.t ? window.t('booking.keep_checking') : 'Keep Checking');
-  html += '</button>';
-  html += '<br>';
-  html += '<button class="btn btn-lg" id="cancelReservationBtn" style="font-size:.9rem;padding:.65rem 1.5rem;cursor:pointer;border:1px solid #DC2626;background:transparent;color:#DC2626;border-radius:8px;margin-top:.5rem;">';
-  html += (window.t ? window.t('booking.did_not_pay_cancel') : "I didn\u2019t pay \u2014 Cancel reservation");
-  html += '</button>';
-  html += '<p style="font-size:.82rem;color:var(--color-text-muted);margin-top:1rem;">' + (window.t ? window.t('booking.or_contact') : 'Or contact us:') + ' <a href="mailto:info@amanthosliving.com" style="color:var(--color-accent);">info@amanthosliving.com</a></p>';
-  html += '</div>';
-  paymentSection.innerHTML = html;
-
-  var keepBtn = document.getElementById('keepCheckingBtn');
-  if (keepBtn) {
-    keepBtn.addEventListener('click', function () {
-      pollPaymentStatus(reservationId, bookingId, paymentSection, confirmationId, 0, totalPrice, currency);
-    });
-  }
-
-  var cancelBtn = document.getElementById('cancelReservationBtn');
-  if (cancelBtn) {
-    cancelBtn.addEventListener('click', function () {
-      cancelUnpaidBooking(reservationId, bookingId, paymentSection, totalPrice, currency);
-    });
-  }
+  if (!gestartet) showPaymentRetry(bookingData.confirmationId, email, bookingData);
 }
 
 function showPaymentRetry(confirmationId, email, bookingData) {
@@ -2168,7 +1845,7 @@ function showPaymentRetry(confirmationId, email, bookingData) {
       .then(function (res) { return res.json(); })
       .then(function (linkData) {
         if (linkData.paymentLink) {
-          showPaymentStep(bookingData.confirmationId, linkData.paymentLink, email, bookingData);
+          goToPayment(linkData.paymentLink, email, bookingData);
         } else {
           retryBtn.disabled = false;
           retryBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg> ' + (window.t ? window.t('booking.retry_payment') : 'Retry Payment Link');
@@ -2221,6 +1898,9 @@ function applyDeepLink() {
   if (searchBtn) searchBtn.click();
   gtmPush('deeplink_applied', { step: 'deeplink', source: deepLink.source });
 }
+
+// Stand einer offenen Zahlung nach der Rueckkehr oder beim naechsten Besuch (js/zahlung.js).
+if (window.amZahlung) window.amZahlung.einrichten({ api: API_BASE, ereignis: gtmPush, zurueck: resetBookingFlow });
 
 if (window.amDeepLink) applyDeepLink();
 else document.addEventListener('am:deeplink-ready', applyDeepLink, { once: true });

@@ -7,7 +7,9 @@ Serviert das Repo-Verzeichnis und schreibt beim Ausliefern ausschliesslich im
 Speicher um: API-Host auf die gleiche Origin, Script-Tag fuer deeplink.js vor
 booking.js, gtag-Stub mit window.__gtagCalls. Beantwortet /health, /api/offers
 aus tests/fixtures/offers-<code>-<nights>.json (wenn vorhanden, sonst
-offers-<code>.json) und /api/bookings synthetisch.
+offers-<code>.json), /api/bookings synthetisch mit Zahlungslink sowie
+/api/check-payment und /api/cancel-booking (Stand schaltbar mit
+?zahlung=offen|bezahlt|storniert|fehler am Aufruf einer Seite).
 
 Fuer die Seiten grenchen-mieten, zurich, appartements-nyon und die Skelette
 kommt derselbe Gedanke ein zweites Mal: die Seite bekommt vor </head> einen
@@ -88,7 +90,19 @@ def read(*parts):
         return handle.read()
 
 
+# Zahlungsstand fuer js/zahlung.js, schaltbar am Aufruf einer Seite mit ?zahlung=; der
+# Stand gilt ab dann fuer alle Abfragen, denn die Rueckkehr traegt den Parameter nicht.
+ZAHLUNG = {
+    "offen": {"paid": False, "balance": -240.0},
+    "bezahlt": {"paid": True, "balance": 0},
+    "storniert": {"paid": False, "reason": "cancelled"},
+    "fehler": {"paid": False, "error": "folio_lookup_failed"},
+}
+
+
 class Harness(SimpleHTTPRequestHandler):
+    zahlung = "offen"
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=ROOT, **kwargs)
 
@@ -114,6 +128,9 @@ class Harness(SimpleHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
         query = parse_qs(parsed.query)
+        stand = (query.get("zahlung") or [""])[0]
+        if stand in ZAHLUNG:
+            Harness.zahlung = stand
         if parsed.path == "/health":
             return self._json({"status": "ok"})
         if parsed.path == "/api/offers":
@@ -176,6 +193,11 @@ class Harness(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         if parsed.path == "/api/contact":
             return self._contact(raw, parse_qs(parsed.query))
+        if parsed.path == "/api/check-payment":
+            return self._json(ZAHLUNG[Harness.zahlung])
+        if parsed.path == "/api/cancel-booking":
+            bezahlt = Harness.zahlung == "bezahlt"
+            return self._json({"cancelled": not bezahlt, "reason": "paid" if bezahlt else ""})
         if parsed.path != "/api/bookings":
             return self._json({"error": "unbekannter Pfad"}, 404)
         return self._booking(raw)
@@ -201,9 +223,10 @@ class Harness(SimpleHTTPRequestHandler):
         return self._json({
             "success": True,
             "confirmationId": "TEST-0001",
-            "reservationId": "TEST-RES-0001",
+            "reservationId": "TEST-0001-1",
             "propertyId": property_id,
-            "paymentRequired": False,
+            "paymentRequired": True,
+            "paymentLink": "https://eu.adyen.link/PLTESTMOCK",
         })
 
 
