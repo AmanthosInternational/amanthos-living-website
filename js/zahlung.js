@@ -26,6 +26,8 @@ var KONFIG = {
       text_offen: 'Bitte bezahlen Sie bis {zeit}. Ohne Zahlung wird die Reservierung {frist} Minuten nach der Buchung automatisch storniert.',
       hinweis_offen: 'Falls Sie gerade bezahlt haben, kann die Verarbeitung einen Moment dauern.',
       hinweis_fehler: 'Der Stand liess sich gerade nicht abfragen. Bitte versuchen Sie es erneut oder schreiben Sie uns.',
+      titel_storno_frage: 'Reservierung wirklich stornieren?',
+      text_storno_frage: 'Falls Sie gerade bezahlt haben, stornieren Sie bitte nicht. Es kann einen Moment dauern, bis Ihre Zahlung hier erscheint.',
       titel_storno_laeuft: 'Reservierung wird storniert',
       text_storno_laeuft: 'Bitte einen Moment Geduld, das kann bis zu einer Minute dauern.',
       titel_abgelaufen: 'Die Zahlungsfrist ist abgelaufen',
@@ -33,13 +35,15 @@ var KONFIG = {
       titel_bezahlt: 'Zahlung erfolgreich',
       text_bezahlt: 'Vielen Dank, Ihre Reservierung ist bestätigt. Die Bestätigung erhalten Sie per E-Mail.',
       titel_storniert: 'Reservierung storniert',
-      text_storniert: 'Die Reservierung ist storniert, es ist keine Zahlung eingegangen. Sie können jederzeit neu buchen.',
+      text_storniert: 'Die Reservierung ist storniert. Sie können jederzeit neu buchen. Falls Sie bereits bezahlt haben, schreiben Sie uns bitte.',
       titel_dank: 'Vielen Dank',
       text_dank: 'Sobald Ihre Zahlung bei uns eingegangen ist, erhalten Sie die Bestätigung per E-Mail. Das kann bis zu zwei Stunden dauern.',
       nummer: 'Reservierung',
       knopf_zahlen: 'Jetzt bezahlen',
       knopf_pruefen: 'Status prüfen',
       knopf_storno: 'Reservierung stornieren',
+      knopf_zurueck: 'Zurück',
+      knopf_storno_ja: 'Ich habe nicht bezahlt, stornieren',
       knopf_neu: 'Neu suchen',
       knopf_fertig: 'Schliessen',
       fragen: 'Fragen? Schreiben Sie uns:'
@@ -53,6 +57,8 @@ var KONFIG = {
       text_offen: 'Please pay by {zeit}. Without payment the reservation is cancelled automatically {frist} minutes after booking.',
       hinweis_offen: 'If you have just paid, processing may take a moment.',
       hinweis_fehler: 'We could not check the status right now. Please try again or write to us.',
+      titel_storno_frage: 'Really cancel the reservation?',
+      text_storno_frage: 'If you have just paid, please do not cancel. It can take a moment until your payment shows up here.',
       titel_storno_laeuft: 'Cancelling your reservation',
       text_storno_laeuft: 'Please wait, this can take up to a minute.',
       titel_abgelaufen: 'The time to pay has run out',
@@ -60,13 +66,15 @@ var KONFIG = {
       titel_bezahlt: 'Payment successful',
       text_bezahlt: 'Thank you, your reservation is confirmed. You will receive the confirmation by email.',
       titel_storniert: 'Reservation cancelled',
-      text_storniert: 'The reservation is cancelled, no payment was received. You can book again at any time.',
+      text_storniert: 'The reservation is cancelled. You can book again at any time. If you have already paid, please write to us.',
       titel_dank: 'Thank you',
       text_dank: 'As soon as we have received your payment, you will get the confirmation by email. This can take up to two hours.',
       nummer: 'Reservation',
       knopf_zahlen: 'Pay now',
       knopf_pruefen: 'Check status',
       knopf_storno: 'Cancel reservation',
+      knopf_zurueck: 'Back',
+      knopf_storno_ja: 'I have not paid, cancel',
       knopf_neu: 'Search again',
       knopf_fertig: 'Close',
       fragen: 'Questions? Write to us:'
@@ -80,6 +88,8 @@ var KONFIG = {
       text_offen: 'Veuillez payer avant {zeit}. Sans paiement, la réservation est annulée automatiquement {frist} minutes après la réservation.',
       hinweis_offen: 'Si vous venez de payer, le traitement peut prendre un moment.',
       hinweis_fehler: 'Le statut n\'a pas pu être vérifié pour le moment. Veuillez réessayer ou nous écrire.',
+      titel_storno_frage: 'Vraiment annuler la réservation ?',
+      text_storno_frage: 'Si vous venez de payer, veuillez ne pas annuler. Il peut s\'écouler un moment avant que votre paiement apparaisse ici.',
       titel_storno_laeuft: 'Annulation en cours',
       text_storno_laeuft: 'Veuillez patienter, cela peut prendre jusqu\'à une minute.',
       titel_abgelaufen: 'Le délai de paiement est écoulé',
@@ -87,13 +97,15 @@ var KONFIG = {
       titel_bezahlt: 'Paiement réussi',
       text_bezahlt: 'Merci, votre réservation est confirmée. Vous recevrez la confirmation par e-mail.',
       titel_storniert: 'Réservation annulée',
-      text_storniert: 'La réservation est annulée, aucun paiement n\'a été reçu. Vous pouvez faire une nouvelle réservation à tout moment.',
+      text_storniert: 'La réservation est annulée. Vous pouvez faire une nouvelle réservation à tout moment. Si vous avez déjà payé, veuillez nous écrire.',
       titel_dank: 'Merci',
       text_dank: 'Dès que nous aurons reçu votre paiement, vous recevrez la confirmation par e-mail. Cela peut prendre jusqu\'à deux heures.',
       nummer: 'Réservation',
       knopf_zahlen: 'Payer maintenant',
       knopf_pruefen: 'Vérifier le statut',
       knopf_storno: 'Annuler la réservation',
+      knopf_zurueck: 'Retour',
+      knopf_storno_ja: 'Je n\'ai pas payé, annuler',
       knopf_neu: 'Rechercher à nouveau',
       knopf_fertig: 'Fermer',
       fragen: 'Des questions ? Écrivez-nous :'
@@ -107,6 +119,8 @@ var KONFIG = {
       text_offen: 'La preghiamo di pagare entro le {zeit}. Senza pagamento la prenotazione viene annullata automaticamente {frist} minuti dopo la prenotazione.',
       hinweis_offen: 'Se ha appena pagato, l\'elaborazione può richiedere un momento.',
       hinweis_fehler: 'Al momento non è stato possibile verificare lo stato. La preghiamo di riprovare o di scriverci.',
+      titel_storno_frage: 'Annullare davvero la prenotazione?',
+      text_storno_frage: 'Se ha appena pagato, la preghiamo di non annullare. Può volerci un momento prima che il pagamento compaia qui.',
       titel_storno_laeuft: 'Annullamento in corso',
       text_storno_laeuft: 'La preghiamo di attendere, può richiedere fino a un minuto.',
       titel_abgelaufen: 'Il tempo per pagare è scaduto',
@@ -114,13 +128,15 @@ var KONFIG = {
       titel_bezahlt: 'Pagamento riuscito',
       text_bezahlt: 'Grazie, la sua prenotazione è confermata. Riceverà la conferma via e-mail.',
       titel_storniert: 'Prenotazione annullata',
-      text_storniert: 'La prenotazione è annullata, non è stato ricevuto alcun pagamento. Può prenotare di nuovo in qualsiasi momento.',
+      text_storniert: 'La prenotazione è annullata. Può prenotare di nuovo in qualsiasi momento. Se ha già pagato, la preghiamo di scriverci.',
       titel_dank: 'Grazie',
       text_dank: 'Non appena avremo ricevuto il pagamento, riceverà la conferma via e-mail. Può richiedere fino a due ore.',
       nummer: 'Prenotazione',
       knopf_zahlen: 'Paga ora',
       knopf_pruefen: 'Verifica lo stato',
       knopf_storno: 'Annulla la prenotazione',
+      knopf_zurueck: 'Indietro',
+      knopf_storno_ja: 'Non ho pagato, annulla',
       knopf_neu: 'Cerca di nuovo',
       knopf_fertig: 'Chiudi',
       fragen: 'Domande? Ci scriva:'
@@ -134,6 +150,8 @@ var KONFIG = {
       text_offen: '{zeit}までにお支払いください。お支払いがない場合、ご予約から{frist}分後に自動的にキャンセルされます。',
       hinweis_offen: 'お支払い直後の場合、処理に少し時間がかかることがあります。',
       hinweis_fehler: '現在、状況を確認できませんでした。もう一度お試しいただくか、メールでお問い合わせください。',
+      titel_storno_frage: '本当に予約をキャンセルしますか？',
+      text_storno_frage: 'お支払い直後の場合は、キャンセルしないでください。お支払いがここに表示されるまで少し時間がかかることがあります。',
       titel_storno_laeuft: '予約をキャンセルしています',
       text_storno_laeuft: '少々お待ちください。1分ほどかかることがあります。',
       titel_abgelaufen: 'お支払い期限が過ぎました',
@@ -141,13 +159,15 @@ var KONFIG = {
       titel_bezahlt: 'お支払い完了',
       text_bezahlt: 'ありがとうございます。ご予約が確定しました。確認メールをお送りします。',
       titel_storniert: '予約がキャンセルされました',
-      text_storniert: 'ご予約はキャンセルされました。お支払いは確認されていません。いつでも新しい予約ができます。',
+      text_storniert: 'ご予約はキャンセルされました。いつでも新しい予約ができます。すでにお支払い済みの場合は、メールでご連絡ください。',
       titel_dank: 'ありがとうございます',
       text_dank: 'お支払いを確認でき次第、確認メールをお送りします。最大2時間ほどかかることがあります。',
       nummer: '予約番号',
       knopf_zahlen: '今すぐ支払う',
       knopf_pruefen: '状況を確認',
       knopf_storno: '予約をキャンセル',
+      knopf_zurueck: '戻る',
+      knopf_storno_ja: '支払っていないので、キャンセルする',
       knopf_neu: '再検索',
       knopf_fertig: '閉じる',
       fragen: 'ご質問はメールでどうぞ：'
@@ -161,6 +181,8 @@ var KONFIG = {
       text_offen: '{zeit}까지 결제해 주세요. 결제하지 않으면 예약 후 {frist}분이 지나 자동으로 취소됩니다.',
       hinweis_offen: '방금 결제하셨다면 처리에 시간이 조금 걸릴 수 있습니다.',
       hinweis_fehler: '지금은 상태를 확인할 수 없습니다. 다시 시도하시거나 이메일로 문의해 주세요.',
+      titel_storno_frage: '정말 예약을 취소하시겠습니까?',
+      text_storno_frage: '방금 결제하셨다면 취소하지 말아 주세요. 결제가 여기에 표시되기까지 시간이 조금 걸릴 수 있습니다.',
       titel_storno_laeuft: '예약을 취소하고 있습니다',
       text_storno_laeuft: '잠시만 기다려 주세요. 최대 1분 정도 걸릴 수 있습니다.',
       titel_abgelaufen: '결제 기한이 지났습니다',
@@ -168,13 +190,15 @@ var KONFIG = {
       titel_bezahlt: '결제 완료',
       text_bezahlt: '감사합니다. 예약이 확정되었습니다. 확인 이메일을 보내드립니다.',
       titel_storniert: '예약이 취소되었습니다',
-      text_storniert: '예약이 취소되었으며 결제는 확인되지 않았습니다. 언제든지 새로 예약하실 수 있습니다.',
+      text_storniert: '예약이 취소되었습니다. 언제든지 새로 예약하실 수 있습니다. 이미 결제하셨다면 이메일로 연락해 주세요.',
       titel_dank: '감사합니다',
       text_dank: '결제가 확인되는 대로 확인 이메일을 보내드립니다. 최대 2시간이 걸릴 수 있습니다.',
       nummer: '예약 번호',
       knopf_zahlen: '지금 결제하기',
       knopf_pruefen: '상태 확인',
       knopf_storno: '예약 취소',
+      knopf_zurueck: '돌아가기',
+      knopf_storno_ja: '결제하지 않았습니다, 취소하기',
       knopf_neu: '다시 검색',
       knopf_fertig: '닫기',
       fragen: '문의 이메일:'
@@ -188,6 +212,8 @@ var KONFIG = {
       text_offen: '请在{zeit}前付款。如不付款，预订将在下单{frist}分钟后自动取消。',
       hinweis_offen: '如果您刚刚付款，处理可能需要一点时间。',
       hinweis_fehler: '目前无法查询状态。请重试或写信给我们。',
+      titel_storno_frage: '确定要取消预订吗？',
+      text_storno_frage: '如果您刚刚付款，请不要取消。您的付款可能需要一点时间才会在这里显示。',
       titel_storno_laeuft: '正在取消预订',
       text_storno_laeuft: '请稍候，最多可能需要一分钟。',
       titel_abgelaufen: '付款期限已过',
@@ -195,13 +221,15 @@ var KONFIG = {
       titel_bezahlt: '付款成功',
       text_bezahlt: '谢谢，您的预订已确认。您将收到确认邮件。',
       titel_storniert: '预订已取消',
-      text_storniert: '预订已取消，我们没有收到付款。您可以随时重新预订。',
+      text_storniert: '预订已取消。您可以随时重新预订。如果您已经付款，请写信给我们。',
       titel_dank: '谢谢',
       text_dank: '收到您的付款后，我们会立即发送确认邮件。最多可能需要两个小时。',
       nummer: '预订编号',
       knopf_zahlen: '立即付款',
       knopf_pruefen: '查询状态',
       knopf_storno: '取消预订',
+      knopf_zurueck: '返回',
+      knopf_storno_ja: '我没有付款，取消预订',
       knopf_neu: '重新搜索',
       knopf_fertig: '关闭',
       fragen: '如有疑问，请写信给我们：'
@@ -215,9 +243,10 @@ var FELDER = ['v', 'res', 'buchung', 'haus', 'link', 'betrag', 'waehrung', 'spra
 var HOSTS = ['eu.adyen.link', 'checkout.adyen.com', 'checkoutshopper-live.adyen.com'];
 var FRIST_MIN = 90;            // danach storniert der Server, steht so im Text
 var ZAHLBAR_MIN = 85;          // so lange bieten wir die Zahlung an, Abstand zum Storno
-var ABFRAGE_MS = 10000;        // Mindestabstand, der Server erlaubt 10 Anfragen je Minute
+var ABFRAGE_MS = 10000;        // Mindestabstand, der Server begrenzt die Anfragen je Minute
 var RUECKKEHR_VERSUCHE = 12;
 var HALTBAR_H = 24;
+var WARTE_MS = 60000;          // laenger warten wir auf keine Antwort, ein Storno braucht rund 30 Sekunden
 var MINUTE_MS = 60000;
 
 // Je Ansicht: Knoepfe, Schliessen erlaubt, Reservierungsnummer und Kontakt zeigen, Farbe.
@@ -225,6 +254,7 @@ var ANSICHTEN = {
   weiterleitung: { knoepfe: ['zahlen'], zu: false, nummer: true, farbe: '#B45309' },
   pruefung: { knoepfe: [], zu: true, nummer: true, farbe: '#B45309' },
   offen: { knoepfe: ['zahlen', 'pruefen', 'storno'], zu: true, nummer: true, kontakt: true, farbe: '#B45309' },
+  storno_frage: { knoepfe: ['zurueck', 'storno_ja'], zu: true, nummer: true, farbe: '#B91C1C' },
   storno_laeuft: { knoepfe: [], zu: false, nummer: true, farbe: '#B45309' },
   abgelaufen: { knoepfe: ['neu'], zu: true, nummer: true, kontakt: true, farbe: '#B91C1C' },
   bezahlt: { knoepfe: ['fertig'], zu: true, nummer: true, farbe: '#047857' },
@@ -309,7 +339,9 @@ function seitenSprache() {
 // Nimmt genau die Felder auf, die im Speicher stehen duerfen; alles Weitere faellt weg.
 function zustand(d) {
   return { v: 1, res: d.res, buchung: d.buchung, haus: d.haus, link: d.link, betrag: d.betrag,
-    waehrung: d.waehrung, sprache: seitenSprache(), zeit: jetzt(), gemeldet: false };
+    waehrung: d.waehrung, sprache: seitenSprache(), gemeldet: false,
+    // Die Frist laeuft ab der Buchung, auch wenn der Link erst spaeter kam.
+    zeit: typeof d.zeit === 'number' && d.zeit < jetzt() ? d.zeit : jetzt() };
 }
 
 function merken(d) {
@@ -388,7 +420,7 @@ function schliessen(ansicht, neu) {
 }
 
 function knopf(name, ansicht, link) {
-  var k = bauen('button', name === 'storno' ? 'amz-storno' : (name === 'pruefen' ? '' : 'amz-haupt'), text('knopf_' + name));
+  var k = bauen('button', name.indexOf('storno') === 0 ? 'amz-storno' : (name === 'pruefen' ? '' : 'amz-haupt'), text('knopf_' + name));
   k.type = 'button';
   k.addEventListener('click', function () {
     if (name === 'zahlen') {
@@ -396,7 +428,9 @@ function knopf(name, ansicht, link) {
       else if (zahlbar()) zurZahlung(stand.link);
       else zeigen('abgelaufen');
     } else if (name === 'pruefen') { abfragen(1); }
-    else if (name === 'storno') { stornieren(); }
+    else if (name === 'storno') { zeigen('storno_frage'); }
+    else if (name === 'storno_ja') { stornieren(); }
+    else if (name === 'zurueck') { offenOderVorbei(null); }
     else { schliessen(ansicht, name === 'neu'); }
   });
   return k;
@@ -467,14 +501,17 @@ function zeigen(ansicht, zusatz) {
 
 function senden(pfad) {
   letzteAbfrage = jetzt();
-  return window.fetch(haken.api + pfad, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reservationId: stand.res, bookingId: stand.buchung }),
-    mode: 'cors'
-  }).then(function (res) {
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return res.json();
+  return new Promise(function (gut, schlecht) {
+    var ende = setTimeout(function () { schlecht(new Error('keine Antwort')); }, WARTE_MS);
+    window.fetch(haken.api + pfad, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ reservationId: stand.res, bookingId: stand.buchung }),
+      mode: 'cors'
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (daten) { clearTimeout(ende); gut(daten); }, function (e) { clearTimeout(ende); schlecht(e); });
   });
 }
 
