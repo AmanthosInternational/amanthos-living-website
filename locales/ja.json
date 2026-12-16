@@ -32,6 +32,17 @@
     "booking_note": "最安値保証 · 隠れた追加料金なし · 無料キャンセル ·",
     "booking_note_urgency": "今週の空室はわずかです"
   },
+  "booking_bar": {
+    "adults": "大人",
+    "children": "子ども",
+    "select_location": "所在地を選択",
+    "set_dates": "日付を選択",
+    "search_btn": "検索"
+  },
+  "calendar": {
+    "select_checkin": "チェックイン日を選択",
+    "select_checkout": "チェックアウト日を選択"
+  },
   "booking": {
     "available_rates": "ご利用可能な料金",
     "loading": "最適な料金を検索中です...",
@@ -67,6 +78,13 @@
     "email": "メールアドレス *",
     "phone": "電話番号",
     "confirm_reservation": "予約を確定",
+    "flexible": "フレキシブル",
+    "rate_nonrefundable": "返金不可",
+    "rate_standard": "スタンダード",
+    "policy_nonref": "返金不可、無料キャンセル不可",
+    "policy_free_until": "無料キャンセル期限",
+    "policy_free": "無料キャンセル可",
+    "promo_placeholder": "コードを入力",
     "pay_continue": "お支払いへ進む",
     "pay_hint": "このあと全額をカードでお支払いいただきます。お支払いがない場合、ご予約は{frist}分後に失効します。",
     "pay_hint_free_until": "{datum}まで無料でキャンセルできます。",
@@ -81,6 +99,8 @@
     "validation_checkout_after": "チェックアウト日はチェックイン日より後の日付にしてください。",
     "success_message": "ご予約が確定しました！確認番号: {id}。確認メールを{email}宛にお送りいたします。",
     "error_booking_failed": "予約に失敗しました。再度お試しいただくか、info@amanthosliving.com までお問い合わせください。",
+    "error_not_available": "このプランはオンラインでご予約いただけなくなりました。再度検索いただくか、info@amanthosliving.com までお問い合わせください。",
+    "error_try_later": "現在オンライン予約をご利用いただけません。数分後に再度お試しいただくか、info@amanthosliving.com までお問い合わせください。",
     "error_connection": "接続エラーが発生しました。再度お試しいただくか、info@amanthosliving.com までお問い合わせください。",
     "payment_confirmed_id": "予約が作成されました — 参照番号：{id}",
     "payment_instruction": "ご予約を確定するため、今すぐお支払いください。下のボタンをクリックしてください。",

@@ -32,6 +32,17 @@
     "booking_note": "最优价格保证 · 无隐藏费用 · 免费取消 ·",
     "booking_note_urgency": "本周仅剩少量房源"
   },
+  "booking_bar": {
+    "adults": "成人",
+    "children": "儿童",
+    "select_location": "选择地点",
+    "set_dates": "选择日期",
+    "search_btn": "搜索"
+  },
+  "calendar": {
+    "select_checkin": "选择入住日期",
+    "select_checkout": "选择退房日期"
+  },
   "booking": {
     "available_rates": "可选房价",
     "loading": "正在为您搜索最优房价……",
@@ -67,6 +78,13 @@
     "email": "电子邮箱 *",
     "phone": "电话",
     "confirm_reservation": "确认预订",
+    "flexible": "灵活价格",
+    "rate_nonrefundable": "不可退款",
+    "rate_standard": "标准",
+    "policy_nonref": "不可退款，不可免费取消",
+    "policy_free_until": "免费取消截止",
+    "policy_free": "可免费取消",
+    "promo_placeholder": "输入优惠码",
     "pay_continue": "前往付款",
     "pay_hint": "您现在将以银行卡支付全额。如不付款，预订将在{frist}分钟后失效。",
     "pay_hint_free_until": "{datum}前可免费取消。",
@@ -81,6 +99,8 @@
     "validation_checkout_after": "退房日期必须晚于入住日期。",
     "success_message": "预订已确认！确认编号：{id}。确认邮件将发送至{email}。",
     "error_booking_failed": "预订失败。请重试或联系我们：info@amanthosliving.com。",
+    "error_not_available": "此优惠已无法在线预订。请重新搜索或联系我们：info@amanthosliving.com。",
+    "error_try_later": "目前无法在线预订。请几分钟后重试或联系我们：info@amanthosliving.com。",
     "error_connection": "连接错误。请重试或联系我们：info@amanthosliving.com。",
     "payment_confirmed_id": "预订已创建 — 参考编号：{id}",
     "payment_instruction": "请立即完成付款以确认您的预订。点击下方按钮进行安全支付。",

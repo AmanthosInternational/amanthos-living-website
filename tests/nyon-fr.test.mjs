@@ -168,11 +168,15 @@ test('K8: booking.* in fr.json hat den Bestand aus en.json plus die neuen Schlue
   // Geprueft wird die Beziehung, nicht eine feste Zahl: der Bestand aendert sich, wenn ein
   // Schluessel wegfaellt (am 09.09.2026 people_looking, dessen Zahl aus Math.random kam).
   // Eine gepinnte Anzahl macht diesen Test dann rot, obwohl die Sprachdateien stimmig sind.
+  // Geaenderte Erwartung (17.12.2026, Befund 5 des Stresstests): en.json traegt seither
+  // selbst booking.flexible, weil die Angebotskarten sonst "BOOKING.FLEXIBLE" zeigten.
+  // fr.json hat deshalb nur noch die Schluessel zusaetzlich, die en.json weiter fehlen.
   const alt = Object.keys(en.booking);
-  assert.equal(Object.keys(fr.booking).length, alt.length + NEUE_BOOKING_KEYS.length);
+  const nurFr = NEUE_BOOKING_KEYS.filter((k) => !alt.includes(k));
+  assert.equal(Object.keys(fr.booking).length, alt.length + nurFr.length);
   for (const k of alt) assert.ok(k in fr.booking, 'bestehender Schluessel booking.' + k + ' fehlt');
   const neu = Object.keys(fr.booking).filter((k) => !alt.includes(k)).sort();
-  assert.deepEqual(neu, [...NEUE_BOOKING_KEYS].sort());
+  assert.deepEqual(neu, [...nurFr].sort());
 });
 
 test('K8: die uebrigen Namensraeume von fr.json bleiben unveraendert', () => {
@@ -181,7 +185,9 @@ test('K8: die uebrigen Namensraeume von fr.json bleiben unveraendert', () => {
   // auf /zurich/ (Segment 1) und ist dort bewusst nur de und en; fr.json braucht ihn
   // nicht. Ohne diese Ausnahme wuerde der Test jedes neue Objekt in en.json einfordern.
   const NUR_DE_EN = ['longstay'];
-  const erwartet = [...Object.keys(en).filter((k) => !NUR_DE_EN.includes(k)), 'booking_bar', 'calendar'].sort();
+  // Geaenderte Erwartung (17.12.2026, Befund 5): en.json fuehrt booking_bar und calendar
+  // inzwischen selbst; die Menge zaehlt jeden Namensraum einmal.
+  const erwartet = [...new Set([...Object.keys(en).filter((k) => !NUR_DE_EN.includes(k)), 'booking_bar', 'calendar'])].sort();
   assert.deepEqual(Object.keys(fr).sort(), erwartet);
 });
 

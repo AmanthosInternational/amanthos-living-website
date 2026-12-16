@@ -32,6 +32,17 @@
     "booking_note": "Bestpreisgarantie \u00b7 Keine versteckten Geb\u00fchren \u00b7 Kostenlose Stornierung \u00b7",
     "booking_note_urgency": "Nur noch wenige f\u00fcr diese Woche verf\u00fcgbar"
   },
+  "booking_bar": {
+    "adults": "Erwachsene",
+    "children": "Kinder",
+    "select_location": "Standort wählen",
+    "set_dates": "Daten wählen",
+    "search_btn": "SUCHEN"
+  },
+  "calendar": {
+    "select_checkin": "Anreisedatum wählen",
+    "select_checkout": "Abreisedatum wählen"
+  },
   "booking": {
     "available_rates": "Verf\u00fcgbare Tarife",
     "loading": "Wir suchen die besten Preise f\u00fcr Sie...",
@@ -67,6 +78,13 @@
     "email": "E-Mail *",
     "phone": "Telefon",
     "confirm_reservation": "Reservierung best\u00e4tigen",
+    "flexible": "Flexibel",
+    "rate_nonrefundable": "Nicht erstattbar",
+    "rate_standard": "Standard",
+    "policy_nonref": "Nicht erstattbar, keine kostenlose Stornierung",
+    "policy_free_until": "Kostenlose Stornierung bis",
+    "policy_free": "Kostenlose Stornierung",
+    "promo_placeholder": "Code eingeben",
     "pay_continue": "Weiter zur Zahlung",
     "pay_hint": "Sie bezahlen jetzt den vollen Betrag per Karte. Ohne Zahlung verfällt die Reservierung nach {frist} Minuten.",
     "pay_hint_free_until": "Kostenlose Stornierung bis {datum}.",
@@ -81,6 +99,8 @@
     "validation_checkout_after": "Das Abreisedatum muss nach dem Anreisedatum liegen.",
     "success_message": "Reservierung best\u00e4tigt! Best\u00e4tigung: {id}. Sie erhalten eine Best\u00e4tigungs-E-Mail an {email}.",
     "error_booking_failed": "Buchung fehlgeschlagen. Bitte versuchen Sie es erneut oder kontaktieren Sie uns unter info@amanthosliving.com.",
+    "error_not_available": "Dieses Angebot ist online nicht mehr buchbar. Bitte suchen Sie erneut oder kontaktieren Sie uns unter info@amanthosliving.com.",
+    "error_try_later": "Online-Buchung ist gerade nicht möglich. Bitte versuchen Sie es in einigen Minuten erneut oder kontaktieren Sie uns unter info@amanthosliving.com.",
     "error_connection": "Verbindungsfehler. Bitte versuchen Sie es erneut oder kontaktieren Sie uns unter info@amanthosliving.com.",
     "payment_confirmed_id": "Reservierung erstellt — Referenz: {id}",
     "payment_instruction": "Bitte schliessen Sie jetzt Ihre Zahlung ab, um die Reservierung zu bestätigen. Klicken Sie auf den Button unten.",

@@ -67,6 +67,12 @@
     "email": "E-mail *",
     "phone": "Téléphone",
     "confirm_reservation": "Confirmer la réservation",
+    "rate_nonrefundable": "Non remboursable",
+    "rate_standard": "Standard",
+    "policy_nonref": "Non remboursable, sans annulation gratuite",
+    "policy_free_until": "Annulation gratuite jusqu'au",
+    "policy_free": "Annulation gratuite",
+    "promo_placeholder": "Saisir le code",
     "pay_continue": "Continuer vers le paiement",
     "pay_hint": "Vous payez maintenant le montant total par carte. Sans paiement, la réservation expire après {frist} minutes.",
     "pay_hint_free_until": "Annulation gratuite jusqu'au {datum}.",
@@ -81,6 +87,8 @@
     "validation_checkout_after": "La date de départ doit être postérieure à la date d'arrivée.",
     "success_message": "Réservation confirmée ! Confirmation : {id}. Vous recevrez un e-mail de confirmation à l'adresse {email}.",
     "error_booking_failed": "La réservation a échoué. Veuillez réessayer ou nous contacter à info@amanthosliving.com.",
+    "error_not_available": "Cette offre n'est plus réservable en ligne. Veuillez relancer la recherche ou nous contacter à info@amanthosliving.com.",
+    "error_try_later": "La réservation en ligne n'est pas possible pour le moment. Veuillez réessayer dans quelques minutes ou nous contacter à info@amanthosliving.com.",
     "error_connection": "Erreur de connexion. Veuillez réessayer ou nous contacter à info@amanthosliving.com.",
     "payment_confirmed_id": "Réservation créée — Référence : {id}",
     "payment_instruction": "Veuillez effectuer votre paiement maintenant pour confirmer votre réservation. Cliquez sur le bouton ci-dessous.",
@@ -120,6 +128,9 @@
     "or_contact": "Ou contactez-nous :"
   },
   "booking_bar": {
+    "adults": "Adultes",
+    "children": "Enfants",
+    "select_location": "Choisir le lieu",
     "set_dates": "Choisir les dates",
     "search_btn": "RECHERCHER"
   },

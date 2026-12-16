@@ -95,7 +95,10 @@
   <link rel="apple-touch-icon" href="./images/apple-touch-icon.png">
 
   <!-- Preload hero image for LCP -->
-  <link rel="preload" href="./images/landing-hero.webp" as="image" type="image/webp">
+  <!-- Hero (Befund 10): hochkant ein Ausschnitt der Bildmitte, den das Handy ohnehin zeigt
+       (27 KB statt 115 KB), quer die passende Breite. media und sizes gleich wie im picture. -->
+  <link rel="preload" as="image" type="image/webp" media="(orientation: portrait)" imagesrcset="./images/landing-hero-portrait-600w.webp 600w, ./images/landing-hero-portrait-900w.webp 898w" imagesizes="max(100vw, 57vh)">
+  <link rel="preload" as="image" type="image/webp" media="(orientation: landscape)" imagesrcset="./images/landing-hero-960w.webp 960w, ./images/landing-hero-1280w.webp 1280w, ./images/landing-hero-1920w.webp 1920w, ./images/landing-hero.webp 2400w" imagesizes="100vw">
   <link rel="preload" href="./css/style.css" as="style">
   <link rel="dns-prefetch" href="https://amanthos-website-api.onrender.com">
   <link rel="preconnect" href="https://amanthos-website-api.onrender.com" crossorigin>
@@ -133,7 +136,7 @@
     :root{--color-bg:#FAF8F5;--color-bg-alt:#F3EDE7;--color-surface:#FFF;--color-primary:#1A2B4A;--color-secondary:#8B7355;--color-accent:#886714;--color-accent-hover:#745812;--color-text:#2D2D3A;--color-text-muted:#4A4A5A;--color-border:#E8E2DA;--color-success:#2D7A5F;--color-error:#9B2C2C;--font-heading:'Playfair Display','Playfair Fallback',Georgia,serif;--font-body:'Inter','Inter Fallback',-apple-system,BlinkMacSystemFont,sans-serif;--max-width:1200px;--radius:12px;--radius-sm:8px}
     body{font-family:var(--font-body);background:var(--color-bg);color:var(--color-text);-webkit-font-smoothing:antialiased;overflow-x:hidden;line-height:1.6}
     .nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;transition:all .3s ease}
-    .nav.scrolled{background:rgba(255,255,255,.95);backdrop-filter:blur(12px);box-shadow:0 2px 20px rgba(0,0,0,.06)}
+    .nav.scrolled{background:rgba(255,255,255,.95);backdrop-filter:blur(12px);box-shadow:0 2px 20px rgba(0,0,0,.06)}.nav:not(.scrolled){background:linear-gradient(rgba(26,43,74,.55),rgba(26,43,74,0))}
     .nav-logo{font-family:var(--font-heading);font-size:1.4rem;color:#fff;text-decoration:none;font-weight:600;transition:color .3s}
     .nav.scrolled .nav-logo{color:var(--color-primary)}
     .nav-links{display:flex;gap:2rem;align-items:center;list-style:none}
@@ -340,7 +343,8 @@
   <section class="hero" id="hero">
     <div class="hero-bg">
       <picture>
-        <source srcset="./images/landing-hero.webp" type="image/webp">
+        <source media="(orientation: portrait)" srcset="./images/landing-hero-portrait-600w.webp 600w, ./images/landing-hero-portrait-900w.webp 898w" sizes="max(100vw, 57vh)" type="image/webp">
+        <source srcset="./images/landing-hero-960w.webp 960w, ./images/landing-hero-1280w.webp 1280w, ./images/landing-hero-1920w.webp 1920w, ./images/landing-hero.webp 2400w" sizes="100vw" type="image/webp">
         <img src="./images/landing-hero.jpg" alt="Premium serviced apartment bedroom with Swiss vineyard and mountain views" width="2400" height="1596" fetchpriority="high">
       </picture>
     </div>

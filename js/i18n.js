@@ -226,7 +226,9 @@
     var container = document.getElementById('langSelector');
     if (!container) return;
 
-    var html = '<button class="lang-toggle" aria-label="Select language" aria-expanded="false">';
+    // Kein aria-label: der Name kommt aus dem sichtbaren Sprachnamen (axe
+    // label-content-name-mismatch), die Rolle des Menues sagt aria-haspopup.
+    var html = '<button class="lang-toggle" aria-haspopup="listbox" aria-expanded="false">';
     html += '<span class="lang-current">' + SUPPORTED_LANGS[currentLang].native + '</span>';
     html += '<svg width="10" height="6" viewBox="0 0 10 6" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 1l4 4 4-4"/></svg>';
     html += '</button>';
@@ -322,18 +324,18 @@
     detectBasePath();
     currentLang = detectLanguage();
 
-    // Always load English as fallback
-    loadTranslation(DEFAULT_LANG, function () {
-      if (currentLang !== DEFAULT_LANG) {
-        loadTranslation(currentLang, function (dict) {
-          applyTranslations(dict);
-          buildSelector();
-        });
-      } else {
-        applyTranslations(translations[DEFAULT_LANG]);
-        buildSelector();
-      }
-    });
+    // Englisch (Rueckfall) und die Seitensprache gleichzeitig laden statt
+    // nacheinander (Befund 10: am Handy mit langsamer Leitung eine Runde weniger).
+    // Angewendet wird erst, wenn beide da sind, wie bisher.
+    var offen = currentLang !== DEFAULT_LANG ? 2 : 1;
+    var geladen = function () {
+      offen -= 1;
+      if (offen > 0) return;
+      applyTranslations(translations[currentLang] || translations[DEFAULT_LANG]);
+      buildSelector();
+    };
+    loadTranslation(DEFAULT_LANG, geladen);
+    if (currentLang !== DEFAULT_LANG) loadTranslation(currentLang, geladen);
   }
 
   // Run on DOM ready
