@@ -32,6 +32,17 @@
     "booking_note": "최저가 보장 · 숨겨진 비용 없음 · 무료 취소 ·",
     "booking_note_urgency": "이번 주 잔여 객실이 얼마 남지 않았습니다"
   },
+  "booking_bar": {
+    "adults": "성인",
+    "children": "어린이",
+    "select_location": "지점 선택",
+    "set_dates": "날짜 선택",
+    "search_btn": "검색"
+  },
+  "calendar": {
+    "select_checkin": "체크인 날짜 선택",
+    "select_checkout": "체크아웃 날짜 선택"
+  },
   "booking": {
     "available_rates": "이용 가능한 요금",
     "loading": "최적의 요금을 검색하고 있습니다...",
@@ -67,6 +78,13 @@
     "email": "이메일 *",
     "phone": "전화번호",
     "confirm_reservation": "예약 확인",
+    "flexible": "유연한 요금",
+    "rate_nonrefundable": "환불 불가",
+    "rate_standard": "스탠다드",
+    "policy_nonref": "환불 불가, 무료 취소 불가",
+    "policy_free_until": "무료 취소 기한",
+    "policy_free": "무료 취소 가능",
+    "promo_placeholder": "코드 입력",
     "pay_continue": "결제로 이동",
     "pay_hint": "지금 전체 금액을 카드로 결제합니다. 결제하지 않으면 예약은 {frist}분 후에 만료됩니다.",
     "pay_hint_free_until": "{datum}까지 무료로 취소할 수 있습니다.",
@@ -81,6 +99,8 @@
     "validation_checkout_after": "체크아웃 날짜는 체크인 날짜 이후여야 합니다.",
     "success_message": "예약이 확인되었습니다! 확인번호: {id}. 확인 이메일이 {email}(으)로 발송됩니다.",
     "error_booking_failed": "예약에 실패하였습니다. 다시 시도하시거나 info@amanthosliving.com으로 문의해 주십시오.",
+    "error_not_available": "이 상품은 더 이상 온라인으로 예약하실 수 없습니다. 다시 검색하시거나 info@amanthosliving.com으로 문의해 주십시오.",
+    "error_try_later": "지금은 온라인 예약을 하실 수 없습니다. 몇 분 후 다시 시도하시거나 info@amanthosliving.com으로 문의해 주십시오.",
     "error_connection": "연결 오류가 발생하였습니다. 다시 시도하시거나 info@amanthosliving.com으로 문의해 주십시오.",
     "payment_confirmed_id": "예약이 생성되었습니다 — 참조 번호: {id}",
     "payment_instruction": "예약을 확정하려면 지금 결제를 완료해 주세요. 아래 버튼을 클릭하세요.",
