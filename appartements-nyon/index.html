@@ -305,7 +305,9 @@
           <div class="form-field"><label for="guest-email">E-mail *</label><input type="email" id="guest-email" required autocomplete="email"></div>
           <div class="form-field"><label for="guest-phone">Téléphone</label><input type="tel" id="guest-phone" autocomplete="tel"></div>
         </div>
-        <div class="form-actions"><button class="btn btn-accent btn-lg" id="confirmBookingBtn">Confirmer la réservation</button><button class="btn btn-outline" id="cancelBookingBtn">Retour</button></div>
+        <!-- Zeile vor dem letzten Knopf: volle Zahlung jetzt, Frist, Stornofrist, separate Kurtaxe (js/booking.js) -->
+        <p id="payHint" hidden style="margin:1rem 0 .75rem;font-size:.9rem;line-height:1.5;color:var(--color-text);"></p>
+        <div class="form-actions"><button class="btn btn-accent btn-lg" id="confirmBookingBtn">Continuer vers le paiement</button><button class="btn btn-outline" id="cancelBookingBtn">Retour</button></div>
         <div id="bookingStatus" class="booking-status" style="display:none"></div>
       </div>
     </div>

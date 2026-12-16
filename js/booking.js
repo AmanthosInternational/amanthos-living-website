@@ -1373,6 +1373,8 @@ function updateUpsellTotal(nights) {
       upsellTotal.style.display = 'none';
     }
   }
+  // Steht die Maske schon offen, folgen Preisuebersicht und letzter Knopf den Extras.
+  updatePriceSummary();
 }
 
 function getExtrasTotal() {
@@ -1416,6 +1418,7 @@ function updatePriceSummary() {
   if (tax > 0) html += priceSummaryRow(escapeHtml(_polT('booking.citytax', 'City tax')) + ' (' + escapeHtml(_polT('booking.citytax_separate_note', 'charged separately')) + ')', currency + ' ' + tax.toFixed(2));
   html += priceSummaryRow(escapeHtml(_polT('booking.summary_total', 'Total')), currency + ' ' + (Math.round((room + extras + tax) * 100) / 100).toFixed(2), 'font-weight:700;border-top:1px solid var(--color-border);margin-top:.35rem;padding-top:.35rem;');
   box.innerHTML = html;
+  updatePayHint();
 }
 
 function showGuestForm() {
@@ -1499,6 +1502,7 @@ function getDiscountedTotal() {
 }
 
 function updatePriceDisplay() {
+  updatePayHint();
   var display = document.getElementById('promoDiscountDisplay');
   if (!display || !selectedOffer || !selectedOffer.totalGrossAmount) return;
   if (appliedPromo) {
@@ -1511,6 +1515,49 @@ function updatePriceDisplay() {
     display.innerHTML = '';
   }
 }
+
+// Betrag, der an den Server geht (totalAmount) und den der Zahlungslink belastet: Zimmer,
+// Extras, Promo. Die Kurtaxe gehoert nicht dazu, wo sie separat belastet wird (Nyon).
+function payTotal() {
+  var discountedTotal = getDiscountedTotal();
+  return discountedTotal ? discountedTotal.amount : ((selectedOffer.totalGrossAmount ? selectedOffer.totalGrossAmount.amount : 0) + getExtrasTotal());
+}
+
+// Letzter Knopf und Zeile darueber (V1, wie Mulin PR 66): der Gast soll vor dem Klick wissen,
+// dass jetzt die Zahlung folgt, was die Karte belastet und wann die Reservierung ohne Zahlung
+// verfaellt. Die Frist kommt aus js/zahlung.js, die Stornofrist aus dem Angebot; eine separat
+// belastete Kurtaxe nennt die Zeile mit Betrag, weil sie im Gesamt der Uebersicht steht.
+var CONFIRM_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> ';
+function confirmBtnHtml() {
+  var total = selectedOffer ? payTotal() : 0;
+  if (!(total > 0)) return CONFIRM_ICON + escapeHtml(_polT('booking.confirm_reservation', 'Confirm Reservation'));
+  // Geschuetzte Leerzeichen: am Handy bricht der Text nach dem Punkt um, nie im Betrag.
+  return CONFIRM_ICON + escapeHtml(_polT('booking.pay_continue', 'Continue to payment') + '\u00A0\u00B7 ' + offerCurrency(selectedOffer) + '\u00A0' + total.toFixed(2));
+}
+function payHintText() {
+  var total = selectedOffer ? payTotal() : 0;
+  if (!(total > 0)) return '';
+  var frist = (window.amZahlung && window.amZahlung.FRIST_MIN) || 90;
+  var text = _polT('booking.pay_hint', 'You pay the full amount by card now. Without payment the reservation expires after {frist} minutes.').replace('{frist}', String(frist));
+  var fee = selectedOffer.cancellationFee || {};
+  var due = selectedOffer.category !== 'Non-Refundable' && fee.dueDateTime ? formatPolicyDate(fee.dueDateTime) : '';
+  if (due) text += ' ' + _polT('booking.pay_hint_free_until', 'Free cancellation until {datum}.').replace('{datum}', due);
+  var tax = offerCityTax(selectedOffer);
+  if (tax > 0) text += ' ' + _polT('booking.pay_hint_citytax', 'The city tax of {betrag} is charged separately.').replace('{betrag}', offerCurrency(selectedOffer) + ' ' + tax.toFixed(2));
+  return text;
+}
+function updatePayHint() {
+  var hint = document.getElementById('payHint');
+  if (hint) {
+    var text = payHintText();
+    hint.textContent = text;
+    hint.hidden = !text;
+  }
+  if (confirmBtn && !confirmBtn.disabled) confirmBtn.innerHTML = confirmBtnHtml();
+}
+document.addEventListener('languageChanged', function () {
+  try { updatePayHint(); } catch (e) { /* nie die Seite brechen */ }
+});
 
 // Confirm booking
 if (confirmBtn) {
@@ -1539,8 +1586,7 @@ if (confirmBtn) {
       promo_code: appliedPromo ? appliedPromo.code : ''
     });
 
-    var discountedTotal = getDiscountedTotal();
-    var finalTotal = discountedTotal ? discountedTotal.amount : ((selectedOffer.totalGrossAmount ? selectedOffer.totalGrossAmount.amount : 0) + getExtrasTotal());
+    var finalTotal = payTotal();
 
     var extrasComment = '';
     if (selectedExtras.parking) extrasComment += ' | Parking (CHF ' + parkpreis() + '/day)';
@@ -1610,7 +1656,7 @@ if (confirmBtn) {
     .then(function (res) { return res.json(); })
     .then(function (data) {
       confirmBtn.disabled = false;
-      confirmBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> ' + (window.t ? window.t('booking.confirm_reservation') : 'Confirm Reservation');
+      confirmBtn.innerHTML = confirmBtnHtml();
 
       if (data.success) {
         // Aus den bestaetigten Daten (Bauplan kauf-nach-zahlung, K7): total_price
@@ -1628,6 +1674,8 @@ if (confirmBtn) {
 
         guestForm.querySelector('.form-grid').style.display = 'none';
         guestForm.querySelector('.form-actions').style.display = 'none';
+        var payHintEl = document.getElementById('payHint');
+        if (payHintEl) payHintEl.hidden = true;
         var promoSection = guestForm.querySelector('.promo-code-section');
         if (promoSection) promoSection.style.display = 'none';
 
@@ -1645,7 +1693,7 @@ if (confirmBtn) {
     })
     .catch(function (err) {
       confirmBtn.disabled = false;
-      confirmBtn.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg> ' + (window.t ? window.t('booking.confirm_reservation') : 'Confirm Reservation');
+      confirmBtn.innerHTML = confirmBtnHtml();
       showStatus('error', window.t ? window.t('booking.error_connection') : 'Connection error. Please try again or contact us at info@amanthosliving.com.');
       console.error('Booking error:', err);
     });
