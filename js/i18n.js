@@ -209,15 +209,23 @@
       applyTranslations(dict);
       updateSelector();
       // Dispatch event so other JS can react
+      melde('languageChanged', lang);
+    });
+  }
+
+  // Meldet, dass Texte gesetzt sind. Fehlt die Ereignis-Schnittstelle, bleibt die
+  // Seite, wie sie ist: das Anwenden der Sprache bricht daran nie.
+  function melde(name, lang) {
+    try {
       var event;
       try {
-        event = new CustomEvent('languageChanged', { detail: { lang: lang } });
+        event = new CustomEvent(name, { detail: { lang: lang } });
       } catch (e) {
         event = document.createEvent('CustomEvent');
-        event.initCustomEvent('languageChanged', true, true, { lang: lang });
+        event.initCustomEvent(name, true, true, { lang: lang });
       }
       document.dispatchEvent(event);
-    });
+    } catch (e) { /* ohne Ereignisse */ }
   }
 
   // Build language selector UI
@@ -333,6 +341,9 @@
       if (offen > 0) return;
       applyTranslations(translations[currentLang] || translations[DEFAULT_LANG]);
       buildSelector();
+      // Das erste Anwenden eigens melden: languageChanged gilt nur fuer den Wechsel
+      // durch den Gast. Texte, die Skripte selbst setzen (Gaestezeile), hoeren hierauf.
+      melde('translationsApplied', currentLang);
     };
     loadTranslation(DEFAULT_LANG, geladen);
     if (currentLang !== DEFAULT_LANG) loadTranslation(currentLang, geladen);
