@@ -95,16 +95,45 @@ test('Befund 5: Upgrade-Karte im Extras-Schritt nennt "Non-Refundable", nicht "N
   assert.doesNotMatch(karten, /RO_IBE/);
 });
 
-test('Befund 5: Gaestezeile folgt der Seitensprache, ohne als gewaehlt zu gelten', () => {
-  const s = strecke().laden('js/booking.js');
+// Sprachdateien ueber ein unechtes XMLHttpRequest; beantwortet wird erst auf Abruf,
+// so wie am Handy die Antworten nach dem Deeplink eintreffen.
+function mitSprachdateien(s) {
+  const anfragen = [];
+  s.fenster.XMLHttpRequest = class {
+    open(m, url) { this.url = url; anfragen.push(this); }
+    send() {}
+  };
+  // Der Stub kennt keine eigenen Ereignisse; hier wie im Browser an die Hoerer verteilen.
+  s.fenster.CustomEvent = class { constructor(type, init) { this.type = type; this.detail = init && init.detail; } };
+  s.doc.dispatchEvent = (e) => (s.doc.hoerer[e.type] || []).forEach((f) => f(e));
+  return () => anfragen.splice(0).forEach((a) => {
+    a.readyState = 4; a.status = 200; a.responseText = quelle('locales/' + a.url.split('/').pop()); a.onreadystatechange();
+  });
+}
+
+test('Befund 5: Gaestezeile folgt der Seitensprache beim ersten Laden, ohne als gewaehlt zu gelten', () => {
+  // Echter Ablauf: i18n.js laedt die Sprachdateien, booking.js hoert zu. i18n.js meldet
+  // languageChanged nur beim Wechsel durch den Gast, deshalb ein eigenes Ereignis.
+  const s = strecke();
+  const antworten = mitSprachdateien(s);
+  s.laden('js/i18n.js', 'js/booking.js');
   const zeile = s.doc.getElementById('guestsLabel');
   s.doc.getElementById('bb-guests').value = '2';
-  const de = JSON.parse(quelle('locales/de.json'));
-  s.fenster.t = (k) => wert(de, k) || k;
-  (s.doc.hoerer.languageChanged || []).forEach((f) => f());
+  antworten();
   assert.equal(zeile.textContent, '2 Erwachsene');
   assert.equal(zeile.classList.contains('has-value'), false);
-  assert.equal(de.booking_bar.adults, 'Erwachsene');
+});
+
+test('Befund 5: per Deeplink gesetzte Gaeste zeigen nie den Schluessel, auch wenn die Sprache spaeter kommt', async () => {
+  const s = strecke({ suche: DEEPLINK });
+  const antworten = mitSprachdateien(s);
+  s.laden('js/i18n.js', 'js/deeplink.js', 'js/zahlung.js', 'js/booking.js');
+  await ruhe();
+  const zeile = s.doc.getElementById('guestsLabel');
+  antworten();
+  assert.equal(zeile.textContent, '2 Erwachsene');
+  assert.doesNotMatch(zeile.textContent, /booking\./);
+  assert.equal(zeile.classList.contains('has-value'), true, 'gewaehlt bleibt gewaehlt');
 });
 
 // ---------- Befund 8: Doppeltipp auf Suchen ----------

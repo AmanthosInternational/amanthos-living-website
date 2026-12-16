@@ -717,14 +717,18 @@ function updateGuestsLabel() {
   guestsLabel.classList.add('has-value');
 }
 
-// Befund 5: die Gaestezeile steht im HTML englisch ("2 Adults"). Nach dem Laden der
-// Sprache in die Seitensprache setzen, ohne sie als gewaehlt zu markieren; nach einer
-// Wahl uebernimmt der Hoerer des Gaestefensters.
-document.addEventListener('languageChanged', function () {
-  if (!guestsLabel || guestsLabel.classList.contains('has-value')) return;
+// Befund 5: die Gaestezeile steht im HTML englisch ("2 Adults"), und setzt der Deeplink
+// die Gaeste, bevor die Sprache geladen ist, stuende dort der Schluessel. Sobald die
+// Sprache angewendet ist (erstes Laden oder Wechsel), neu schreiben; ob die Zeile als
+// gewaehlt gilt, bleibt, wie es war.
+function gaestezeileUebersetzen() {
+  if (!guestsLabel) return;
+  var gewaehlt = guestsLabel.classList.contains('has-value');
   updateGuestsLabel();
-  guestsLabel.classList.remove('has-value');
-});
+  if (!gewaehlt) guestsLabel.classList.remove('has-value');
+}
+document.addEventListener('translationsApplied', gaestezeileUebersetzen);
+document.addEventListener('languageChanged', gaestezeileUebersetzen);
 
 function positionGuestsDropdown() {
   if (!guestsDropdown || !guestsWrap) return;
