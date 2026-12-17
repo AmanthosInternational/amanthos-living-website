@@ -137,7 +137,8 @@ test('Kopf: JSON-LD LodgingBusiness mit Name, Adresse und url, ohne Preis und oh
 
 test('Skripte: genau nach K5 in dieser Reihenfolge, alle defer', () => {
   const liste = [...body.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)].map((m) => ({
-    src: m[1].replace(/^(\.\.\/)+/, ''), defer: /\sdefer(\s|>)/.test(m[0])
+    // ?v= seit F3 (17.12.2026), das pinnt tests/assets.test.mjs; hier zaehlt nur die Datei.
+    src: m[1].replace(/^(\.\.\/)+/, '').replace(/\?v=[0-9a-f]{8}$/, ''), defer: /\sdefer(\s|>)/.test(m[0])
   }));
   assert.deepEqual(liste.map((s) => s.src), dom.scripts_end);
   for (const s of liste) assert.ok(s.defer, `${s.src} ohne defer`);
@@ -151,8 +152,8 @@ test('Skripte: kein Sprachskript, keine Buchungsmaschine, keine Animation, kein 
 });
 
 test('Skripte: consent.js synchron, meta.js defer, plausible.init() vorhanden', () => {
-  assert.match(page, /<script src="\.\.\/js\/consent\.js"><\/script>/);
-  assert.match(page, /<script defer src="\.\.\/js\/meta\.js"><\/script>/);
+  assert.match(page, /<script src="\.\.\/js\/consent\.js(?:\?v=[0-9a-f]{8})?"><\/script>/);
+  assert.match(page, /<script defer src="\.\.\/js\/meta\.js(?:\?v=[0-9a-f]{8})?"><\/script>/);
   assert.match(page, /plausible\.init\(\)/);
   assert.match(page, /<script async src="https:\/\/plausible\.io\/js\/pa-[A-Za-z0-9_-]+\.js"><\/script>/);
 });

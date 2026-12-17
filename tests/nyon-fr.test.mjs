@@ -132,10 +132,12 @@ test('K8: die Seite fuehrt keine unbekannten IDs ausser der Consent-Schaltflaech
 });
 
 test('K8: Skripte am Ende des body, alle defer, deeplink.js vor booking.js', () => {
-  const reihenfolge = (page.match(/<script src="\.\.\/js\/([a-z0-9-]+)\.js" defer><\/script>/g) || [])
-    .map((s) => /js\/([a-z0-9-]+)\.js/.exec(s)[1]);
+  // Seit F3 (17.12.2026) traegt jedes lokale Skript ?v=<Inhalts-Pruefsumme> und die Maske
+  // laedt js/booking.min.js; das pinnt tests/assets.test.mjs, hier zaehlt nur die Datei.
+  const reihenfolge = (page.match(/<script src="\.\.\/js\/([a-z0-9.-]+)\.js(\?v=[0-9a-f]{8})?" defer><\/script>/g) || [])
+    .map((s) => /js\/([a-z0-9-]+)(\.min)?\.js/.exec(s)[1]);
   assert.deepEqual(reihenfolge.slice(-5), ['i18n', 'app', 'deeplink', 'booking', 'chat']);
-  assert.ok(page.indexOf('js/deeplink.js') < page.indexOf('js/booking.js" defer'));
+  assert.ok(page.indexOf('js/deeplink.js') < page.indexOf('js/booking.min.js'));
 });
 
 test('K8: kein data-animate auf der Seite', () => {

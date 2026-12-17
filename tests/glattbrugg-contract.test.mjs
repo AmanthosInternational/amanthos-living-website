@@ -93,8 +93,10 @@ function optionen(html, id) {
 
 function endSkripte(html) {
   const body = html.slice(html.indexOf('<body'));
+  // Seit F3 (17.12.2026) traegt jedes lokale Skript ?v=<Inhalts-Pruefsumme> und die Maske
+  // laedt js/booking.min.js; das pinnt tests/assets.test.mjs, hier zaehlt nur die Datei.
   return [...body.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)].map((m) => ({
-    src: m[1].replace(/^(\.\.\/)+/, ''), defer: /\sdefer(\s|>)/.test(m[0])
+    src: m[1].replace(/^(\.\.\/)+/, '').replace(/\?v=[0-9a-f]{8}$/, ''), defer: /\sdefer(\s|>)/.test(m[0])
   }));
 }
 
@@ -147,8 +149,8 @@ function pruefeSkripte(html, wo) {
   for (const s of liste) assert.ok(s.defer, `${wo}: ${s.src} ohne defer`);
   for (const wort of dom.forbidden) assert.ok(!html.includes(wort), `${wo}: ${wort} darf nicht vorkommen`);
   assert.match(html, /plausible\.init\(\)/, `${wo}: plausible.init() fehlt`);
-  assert.match(html, /<script src="(\.\.\/)+js\/consent\.js"><\/script>/, `${wo}: consent.js nicht synchron`);
-  assert.match(html, /<script defer src="(\.\.\/)+js\/meta\.js"><\/script>/, `${wo}: meta.js ohne defer`);
+  assert.match(html, /<script src="(\.\.\/)+js\/consent\.js(?:\?v=[0-9a-f]{8})?"><\/script>/, `${wo}: consent.js nicht synchron`);
+  assert.match(html, /<script defer src="(\.\.\/)+js\/meta\.js(?:\?v=[0-9a-f]{8})?"><\/script>/, `${wo}: meta.js ohne defer`);
 }
 
 function pruefeOhnePreis(html, wo) {

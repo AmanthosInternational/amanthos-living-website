@@ -219,7 +219,8 @@ test('FR: Sprache, Canonical, hreflang beidseitig und dieselben vier Skripte',
       assert.match(html, /hreflang="fr" href="https:\/\/www\.amanthosliving\.com\/grenchen-louer\/"/);
       assert.match(html, /hreflang="x-default" href="https:\/\/www\.amanthosliving\.com\/grenchen-mieten\/"/);
       for (const js of ['grenchen-config', 'grenchen-units', 'grenchen-finder', 'grenchen-page']) {
-        assert.match(html, new RegExp('<script defer src="\\.\\./js/' + js + '\\.js"></script>'), js);
+        // ?v= seit F3 (17.12.2026), das pinnt tests/assets.test.mjs.
+        assert.match(html, new RegExp('<script defer src="\\.\\./js/' + js + '\\.js(\\?v=[0-9a-f]{8})?"></script>'), js);
       }
     }
     // Die Wunschzeit geht in die Mail an den Verkauf und bleibt deshalb deutsch.
