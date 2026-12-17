@@ -408,14 +408,14 @@
       <div id="offersGrid" class="offers-grid"></div>
       <!-- Upselling Extras -->
       <div id="upsellSection" class="upsell-section" style="display:none">
-        <h3 class="upsell-title">Enhance Your Stay</h3>
-        <p class="upsell-subtitle">Add extras to make your stay even more comfortable.</p>
+        <h3 class="upsell-title" data-i18n="booking.extras_title">Enhance Your Stay</h3>
+        <p class="upsell-subtitle" data-i18n="booking.extras_subtitle">Add extras to make your stay even more comfortable.</p>
 
         <!-- Room Upgrade -->
         <div id="upsellUpgrade" class="upsell-upgrade" style="display:none">
           <h4 class="upsell-category-title">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            Upgrade Your Room
+            <span data-i18n="booking.extras_upgrade">Upgrade Your Room</span>
           </h4>
           <div id="upsellUpgradeCards" class="upsell-upgrade-cards"></div>
         </div>
@@ -423,7 +423,7 @@
         <!-- Extras Add-ons -->
         <h4 class="upsell-category-title">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
-          Add Extras
+          <span data-i18n="booking.extras_add">Add Extras</span>
         </h4>
         <div class="upsell-extras-grid">
           <label class="upsell-extra-card" for="extra-parking">
@@ -431,9 +431,9 @@
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.5"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h2a2 2 0 012 2v6a2 2 0 01-2 2h-2"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/></svg>
             </div>
             <div class="upsell-extra-info">
-              <strong>Parking</strong>
-              <span class="upsell-extra-desc">Private on-site parking space</span>
-              <span class="upsell-extra-price">CHF 20 / day</span>
+              <strong data-i18n="booking.extra_parking">Parking</strong>
+              <span class="upsell-extra-desc" data-i18n="booking.extra_parking_desc">Private on-site parking space</span>
+              <span class="upsell-extra-price">CHF 20 <span data-i18n="booking.per_day">/ day</span></span>
             </div>
             <div class="upsell-extra-toggle">
               <input type="checkbox" id="extra-parking" data-extra="parking" data-price="20">
@@ -446,9 +446,9 @@
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.5"><path d="M4 22h16a2 2 0 002-2V4a2 2 0 00-2-2H8a2 2 0 00-2 2v16a2 2 0 01-2 2zm0 0a2 2 0 01-2-2v-9c0-1.1.9-2 2-2h2"/></svg>
             </div>
             <div class="upsell-extra-info">
-              <strong>Extra Towels</strong>
-              <span class="upsell-extra-desc">Additional set of premium bath towels</span>
-              <span class="upsell-extra-price">CHF 5 / night</span>
+              <strong data-i18n="booking.extra_towels">Extra Towels</strong>
+              <span class="upsell-extra-desc" data-i18n="booking.extra_towels_desc">Additional set of premium bath towels</span>
+              <span class="upsell-extra-price">CHF 5 <span data-i18n="booking.per_night">/ night</span></span>
             </div>
             <div class="upsell-extra-toggle">
               <input type="checkbox" id="extra-towels" data-extra="towels" data-price="5">
@@ -461,9 +461,9 @@
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent)" stroke-width="1.5"><path d="M2 4l2 2h16l2-2"/><rect x="2" y="6" width="20" height="12" rx="3"/><path d="M12 6v12"/></svg>
             </div>
             <div class="upsell-extra-info">
-              <strong>Extra Pillow &amp; Blankets</strong>
-              <span class="upsell-extra-desc">Additional pillow and cozy blanket set</span>
-              <span class="upsell-extra-price">CHF 10 / night</span>
+              <strong data-i18n="booking.extra_pillows">Extra Pillow &amp; Blankets</strong>
+              <span class="upsell-extra-desc" data-i18n="booking.extra_pillows_desc">Additional pillow and cozy blanket set</span>
+              <span class="upsell-extra-price">CHF 10 <span data-i18n="booking.per_night">/ night</span></span>
             </div>
             <div class="upsell-extra-toggle">
               <input type="checkbox" id="extra-pillows" data-extra="pillows" data-price="10">
@@ -474,13 +474,13 @@
 
         <div class="upsell-total" id="upsellTotal" style="display:none">
           <div class="upsell-total-inner">
-            <span>Extras total:</span>
+            <span data-i18n="booking.extras_total">Extras total:</span>
             <strong id="upsellTotalAmount">CHF 0</strong>
             <span class="upsell-total-per-night" id="upsellPerNight"></span>
           </div>
         </div>
 
-        <button class="btn btn-accent btn-lg upsell-continue-btn" id="upsellContinueBtn">
+        <button class="btn btn-accent btn-lg upsell-continue-btn" id="upsellContinueBtn" data-i18n="booking.extras_continue">
           Continue to Booking Details &rarr;
         </button>
       </div>

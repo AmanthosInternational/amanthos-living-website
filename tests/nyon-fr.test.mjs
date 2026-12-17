@@ -231,7 +231,10 @@ test('K8: die drei Extra-Betraege stehen so auch in nyon/index.html und in js/bo
   // hier ueberall CHF 7.50, die in keiner Quelle belegt waren. Der Betrag steht deshalb
   // nicht mehr als Zahl im Skript, sondern kommt aus PROPERTIES.
   for (const [preis, attr] of [['10', '10'], ['5', '5']]) {
-    assert.ok(sister.includes('CHF ' + preis + ' / '), 'nyon/ nennt CHF ' + preis);
+    // Seit F3 (17.12.2026) steht die Einheit in nyon/ als uebersetzbarer Span
+    // ("CHF 10 <span data-i18n=\"booking.per_day\">/ day</span>"), damit der Extras-Block
+    // der Seitensprache folgt; der Betrag selbst bleibt unveraendert.
+    assert.match(sister, new RegExp('CHF ' + preis + ' (<span data-i18n="booking\\.per_(day|night)">)?/ '), 'nyon/ nennt CHF ' + preis);
     assert.ok(page.includes('data-price="' + attr + '"'), 'data-price ' + attr + ' fehlt');
   }
   assert.ok(booking.includes('parkpreis() * nights'), 'js/booking.js verrechnet den Parkplatz je Standort');

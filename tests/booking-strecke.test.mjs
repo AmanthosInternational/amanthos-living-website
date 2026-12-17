@@ -350,3 +350,60 @@ test('Befund 12: Gaeste lesen nie den Rohtext oder Code des Servers, sondern den
   assert.equal(await buchenMit(502, 'Booking could not be created.'), 'Booking failed. Please try again or contact us at info@amanthosliving.com.');
   assert.doesNotMatch(BOOKING, /showStatus\('error', (?:data|linkData)\.error/);
 });
+
+// ---------- Befund 5 (Rest, F3): Kalender und Extras in der Seitensprache ----------
+
+test('Befund 5 (Rest): Datumszeile, Monat und Wochentage folgen der Sprache, Englisch bleibt wie bisher', () => {
+  const ctx = vm.createContext({ window: {} });
+  vm.runInContext(BOOKING.slice(BOOKING.indexOf('var MONTHS_FULL'), BOOKING.indexOf('var cal = {')), ctx);
+  const lauf = (lang, code) => { ctx.window.getLang = () => lang; return vm.runInContext(code, ctx); };
+  const sonntag = 'new Date(2027, 1, 14, 12)';
+  assert.equal(lauf('en', `fmtDate(${sonntag})`), 'Sun, 14 Feb');
+  assert.equal(lauf('en', 'monatsTitel(11, 2026)'), 'December 2026');
+  assert.deepEqual([...lauf('en', 'wochentagKoepfe()')], ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su']);
+  assert.equal(lauf('de', `fmtDate(${sonntag})`), 'So., 14. Feb.');
+  assert.equal(lauf('de', 'monatsTitel(11, 2026)'), 'Dezember 2026');
+  assert.deepEqual([...lauf('de', 'wochentagKoepfe()')], ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
+  assert.equal(lauf('fr', 'monatsTitel(11, 2026)'), 'Décembre 2026');
+  assert.deepEqual([...lauf('fr', 'wochentagKoepfe()')], ['Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa', 'Di']);
+  assert.deepEqual([...lauf('it', 'wochentagKoepfe()')], ['Lu', 'Ma', 'Me', 'Gi', 'Ve', 'Sa', 'Do']);
+  assert.equal(lauf('ja', 'monatsTitel(11, 2026)'), '2026年12月');
+  assert.deepEqual([...lauf('zh', 'wochentagKoepfe()')], ['一', '二', '三', '四', '五', '六', '日']);
+  assert.deepEqual([...lauf('ko', 'wochentagKoepfe()')], ['월', '화', '수', '목', '금', '토', '일']);
+});
+
+test('Befund 5 (Rest): Schnellwahl und Monatsknoepfe tragen Schluessel, die in allen sieben Sprachen stehen', () => {
+  const picks = BOOKING.slice(BOOKING.indexOf('function buildCalendar('), BOOKING.indexOf("'<div class=\"cal-body\">"));
+  assert.doesNotMatch(picks, /data-pick="[^"]+">/, 'jede Schnellwahl hat einen Schluessel');
+  const schluessel = [...BOOKING.matchAll(/data-i18n(?:-aria)?="([a-z_.]+)"/g)].map((m) => m[1]);
+  for (const k of ['calendar.tonight', 'calendar.this_weekend', 'calendar.next_weekend', 'calendar.one_week', 'calendar.prev_month', 'calendar.next_month']) {
+    assert.ok(schluessel.includes(k), k);
+  }
+  for (const l of SPRACHEN) {
+    const d = JSON.parse(quelle(`locales/${l}.json`));
+    assert.deepEqual(schluessel.filter((k) => typeof wert(d, k) !== 'string'), [], l);
+  }
+  // Uebersetzt wird bei der ersten Anwendung der Sprache und bei jedem Wechsel.
+  assert.match(BOOKING, /addEventListener\('translationsApplied', kalenderUebersetzen\)/);
+  assert.match(BOOKING, /addEventListener\('languageChanged', kalenderUebersetzen\)/);
+});
+
+test('Befund 5 (Rest): im Extras-Block der Buchungsseiten steht kein Text ohne Schluessel', () => {
+  for (const seiteDatei of ['index.html', 'zurich/index.html', 'solothurn/index.html', 'nyon/index.html']) {
+    const html = quelle(seiteDatei);
+    const a = html.indexOf('id="upsellSection"');
+    const block = html.slice(a, html.indexOf('</button>', html.indexOf('id="upsellContinueBtn"')) + 9);
+    const nackt = [];
+    for (const m of block.matchAll(/>([^<]+)</g)) {
+      const text = m[1].replace(/&[a-z]+;/g, ' ').trim();
+      if (!text || /^CHF [0-9.]+$/.test(text)) continue;
+      const tag = block.slice(block.lastIndexOf('<', m.index), m.index + 1);
+      if (!/data-i18n="booking\./.test(tag)) nackt.push(text);
+    }
+    assert.deepEqual(nackt, [], seiteDatei);
+    assert.match(block, /CHF [0-9.]+ <span data-i18n="booking\.per_day">\/ day<\/span>/, seiteDatei + ' Parkplatz je Tag');
+  }
+  assert.match(BOOKING, /_polT\('booking\.upgrade_btn', 'Upgrade'\)/);
+  assert.match(BOOKING, /_polT\('booking\.per_day', '\/ day'\)/);
+  assert.doesNotMatch(BOOKING, /' \/ day \\u00D7 '/);
+});

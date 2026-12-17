@@ -200,8 +200,45 @@ var MONTHS_SHORT = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct',
 var DAYS_HEAD = ['Mo','Tu','We','Th','Fr','Sa','Su'];
 var DAYS_NAME = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 
+// Kalender in der Seitensprache (Rest von Befund 5 des Stresstests): Englisch bleibt
+// wie bisher aus den Listen oben, alle anderen Sprachen kommen aus Intl. Wirft
+// Intl, gilt wieder das Englische.
+function kalenderSprache() {
+  var lang = window.getLang ? window.getLang() : 'en';
+  return lang && lang !== 'en' ? lang : null;
+}
 function fmtDate(d) {
+  var lang = kalenderSprache();
+  if (lang) {
+    try { return d.toLocaleDateString(lang, { weekday: 'short', day: 'numeric', month: 'short' }); } catch (e) { /* englisch */ }
+  }
   return DAYS_NAME[d.getDay()] + ', ' + d.getDate() + ' ' + MONTHS_SHORT[d.getMonth()];
+}
+function monatsTitel(month, year) {
+  var lang = kalenderSprache();
+  if (lang) {
+    try {
+      var s = new Date(year, month, 1).toLocaleDateString(lang, { month: 'long', year: 'numeric' });
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    } catch (e) { /* englisch */ }
+  }
+  return MONTHS_FULL[month] + ' ' + year;
+}
+function wochentagKoepfe() {
+  var lang = kalenderSprache();
+  if (lang) {
+    try {
+      var cjk = /^(ja|ko|zh)/.test(lang);
+      var out = [];
+      for (var i = 0; i < 7; i++) {
+        // 01.01.2024 war ein Montag; der Kalender beginnt am Montag.
+        var s = new Date(2024, 0, 1 + i).toLocaleDateString(lang, { weekday: cjk ? 'narrow' : 'short' }).replace('.', '');
+        out.push(cjk ? s : s.charAt(0).toUpperCase() + s.slice(1, 2));
+      }
+      return out;
+    } catch (e) { /* englisch */ }
+  }
+  return DAYS_HEAD;
 }
 
 var cal = {
@@ -219,17 +256,17 @@ function buildCalendar() {
   div.className = 'cal-dropdown';
   div.innerHTML =
     '<div class="cal-picks">' +
-      '<button class="cal-pick" data-pick="tonight">Tonight</button>' +
-      '<button class="cal-pick" data-pick="weekend">This Weekend</button>' +
-      '<button class="cal-pick" data-pick="next-weekend">Next Weekend</button>' +
-      '<button class="cal-pick" data-pick="week">1 Week</button>' +
+      '<button class="cal-pick" data-pick="tonight" data-i18n="calendar.tonight">Tonight</button>' +
+      '<button class="cal-pick" data-pick="weekend" data-i18n="calendar.this_weekend">This Weekend</button>' +
+      '<button class="cal-pick" data-pick="next-weekend" data-i18n="calendar.next_weekend">Next Weekend</button>' +
+      '<button class="cal-pick" data-pick="week" data-i18n="calendar.one_week">1 Week</button>' +
     '</div>' +
     '<div class="cal-nav">' +
-      '<button class="cal-nav-btn cal-prev" aria-label="Previous month">\u2039</button>' +
+      '<button class="cal-nav-btn cal-prev" aria-label="Previous month" data-i18n-aria="calendar.prev_month">\u2039</button>' +
       '<span class="cal-title"></span>' +
-      '<button class="cal-nav-btn cal-next" aria-label="Next month">\u203A</button>' +
+      '<button class="cal-nav-btn cal-next" aria-label="Next month" data-i18n-aria="calendar.next_month">\u203A</button>' +
     '</div>' +
-    '<div class="cal-head">' + DAYS_HEAD.map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div>' +
+    '<div class="cal-head">' + wochentagKoepfe().map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div>' +
     '<div class="cal-body"></div>' +
     '<div class="cal-foot"><span class="cal-info"></span></div>';
   document.body.appendChild(div);
@@ -395,7 +432,7 @@ function tagBeschriftung(date) {
 
 function renderCal() {
   if (!cal.el) return;
-  cal.el.querySelector('.cal-title').textContent = MONTHS_FULL[cal.month] + ' ' + cal.year;
+  cal.el.querySelector('.cal-title').textContent = monatsTitel(cal.month, cal.year);
   cal.el.querySelector('.cal-info').textContent = cal.selecting === 'checkin'
     ? (window.t ? window.t('calendar.select_checkin') : 'Select check-in date')
     : (window.t ? window.t('calendar.select_checkout') : 'Select check-out date');
@@ -500,6 +537,26 @@ if (daterangeWrap) {
 }
 
 buildCalendar();
+
+// Schnellwahl, Wochentage, Monat und Datumszeile folgen der Sprache, sobald sie
+// angewandt ist (erste Anwendung und jeder Wechsel).
+function kalenderUebersetzen() {
+  try {
+    if (!cal.el) return;
+    cal.el.querySelectorAll('[data-i18n]').forEach(function (el) {
+      el.textContent = _polT(el.getAttribute('data-i18n'), el.textContent);
+    });
+    cal.el.querySelectorAll('[data-i18n-aria]').forEach(function (el) {
+      el.setAttribute('aria-label', _polT(el.getAttribute('data-i18n-aria'), el.getAttribute('aria-label')));
+    });
+    var koepfe = wochentagKoepfe();
+    cal.el.querySelectorAll('.cal-head span').forEach(function (el, i) { el.textContent = koepfe[i]; });
+    renderCal();
+    syncInputs();
+  } catch (e) { /* nie die Seite brechen */ }
+}
+document.addEventListener('translationsApplied', kalenderUebersetzen);
+document.addEventListener('languageChanged', kalenderUebersetzen);
 
 // ========== LOCATION DROPDOWN ==========
 var locationWrap = document.getElementById('locationWrap');
@@ -1396,7 +1453,7 @@ function showUpsellSection(selectedIndex) {
         upgradeHtml += '</div>';
         upgradeHtml += '<div class="upsell-upgrade-action">';
         upgradeHtml += '<span class="upsell-upgrade-diff">+' + escapeHtml(offerCurrency(upgrade)) + ' ' + priceDiff.toFixed(0) + ' ' + escapeHtml(_polT('booking.per_night', '/ night')) + '</span>';
-        upgradeHtml += '<button class="btn btn-outline upsell-upgrade-btn">Upgrade</button>';
+        upgradeHtml += '<button class="btn btn-outline upsell-upgrade-btn">' + _polT('booking.upgrade_btn', 'Upgrade') + '</button>';
         upgradeHtml += '</div>';
         upgradeHtml += '</div>';
       });
@@ -1450,7 +1507,8 @@ function updateUpsellTotal(nights) {
         if (selectedExtras.parking) perDay += parkpreis();
         if (selectedExtras.towels) perDay += 5;
         if (selectedExtras.pillows) perDay += 10;
-        upsellPerNight.textContent = '(CHF ' + perDay.toFixed(2) + ' / day \u00D7 ' + nights + ' nights)';
+        upsellPerNight.textContent = '(CHF ' + perDay.toFixed(2) + ' ' + _polT('booking.per_day', '/ day') + ' \u00D7 ' + nights + ' ' +
+          (nights === 1 ? _polT('booking.night', 'night') : _polT('booking.nights', 'nights')) + ')';
       }
       upsellTotal.style.display = 'block';
     } else {
