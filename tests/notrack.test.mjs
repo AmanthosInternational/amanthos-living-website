@@ -139,3 +139,15 @@ test('js/notrack.js laedt synchron vor Consent, Meta, gtag und Plausible auf all
     }
   }
 });
+
+// Befund 12 des Stresstests: ohne die Domain in connect-src scheitert das Laden der
+// Sourcemaps des Sentry-Buendels (Konsolenfehler, Lighthouse Best Practices).
+test('CSP: jede Seite mit Sentry-Buendel erlaubt browser.sentry-cdn.com in connect-src', () => {
+  for (const seite of [...MIT_CONSENT, ...NUR_PLAUSIBLE]) {
+    const html = lies(seite);
+    assert.match(html, /src="https:\/\/browser\.sentry-cdn\.com\//, seite + ': Sentry-Buendel');
+    const csp = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+    const connect = csp.split(';').map((t) => t.trim()).find((t) => t.startsWith('connect-src'));
+    assert.ok(connect.split(/\s+/).includes('https://browser.sentry-cdn.com'), seite);
+  }
+});
