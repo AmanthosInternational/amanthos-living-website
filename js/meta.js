@@ -118,7 +118,8 @@
   }
 
   function tracking() {
-    if (!zustimmung()) { return null; }
+    // Mit Testschalter bekommt der Server keine Klick-IDs und meldet nichts weiter.
+    if (window.amNotrack || !zustimmung()) { return null; }
     var alt = gespeichert();
     var out = { consent: 'granted' };
     var gclid = ausUrlGelesen.gclid || alt.gclid;
@@ -176,7 +177,8 @@
   // ---- Pixel ---------------------------------------------------------------
 
   function pixelLaden() {
-    if (geladen || !PIXEL_ID) { return; }
+    // Testschalter ?notrack (js/notrack.js): kein Pixel, kein Ereignis an Meta.
+    if (geladen || !PIXEL_ID || window.amNotrack) { return; }
     geladen = true;
     try {
       /* eslint-disable */
