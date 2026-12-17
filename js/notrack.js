@@ -26,7 +26,12 @@
   }
   window.amNotrack = an;
   if (an) {
-    window['ga-disable-G-8LPLG0BPJ6'] = true;
-    window['ga-disable-AW-702540316'] = true;
+    // consent.js setzt den Google-Schalter bei Zustimmung auf false; mit Testschalter
+    // bleibt er true, ohne dass die Einwilligungslogik sich aendert.
+    ['G-8LPLG0BPJ6', 'AW-702540316'].forEach(function (id) {
+      try {
+        Object.defineProperty(window, 'ga-disable-' + id, { get: function () { return true; }, set: function () {}, configurable: true });
+      } catch (e) { window['ga-disable-' + id] = true; }
+    });
   }
 })();

@@ -39,6 +39,9 @@ test('?notrack=1 setzt beide Eintraege, schaltet ein und legt die ga-disable-Sch
   assert.equal(w.amNotrack, true);
   assert.equal(w['ga-disable-G-8LPLG0BPJ6'], true);
   assert.equal(w['ga-disable-AW-702540316'], true);
+  // consent.js setzt den Schalter bei Zustimmung auf false (applyState); er bleibt true.
+  w['ga-disable-G-8LPLG0BPJ6'] = false;
+  assert.equal(w['ga-disable-G-8LPLG0BPJ6'], true, 'Zustimmung hebt den Testschalter nicht auf');
   // Naechste Seite ohne Parameter: der Schalter bleibt an.
   assert.equal(lauf('?lang=de', lager).amNotrack, true);
 });
