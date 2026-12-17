@@ -106,7 +106,9 @@ test('Ads und Meta feuern nur mit Einwilligung', () => {
 test('die vier Seiten mit sichtbarer Nummer laden das Skript', () => {
   for (const [seite, pfad] of SEITEN) {
     const html = readFileSync(join(here, '..', seite), 'utf8');
-    assert.ok(html.includes(`src="${pfad}"`), `${seite} laedt ${pfad} nicht`);
+    // Seit F3 (17.12.2026) traegt jedes lokale Skript ?v=<Inhalts-Pruefsumme> und die Maske
+    // laedt js/booking.min.js; das pinnt tests/assets.test.mjs, hier zaehlt nur die Datei.
+    assert.ok(html.includes(`src="${pfad}"`) || html.includes(`src="${pfad}?v=`), `${seite} laedt ${pfad} nicht`);
     assert.ok(/<a href="tel:/.test(html), `${seite} zeigt keine Nummer`);
     // Das JSON-LD traegt weiterhin die echte Nummer des Betriebs.
     assert.match(html, /"telephone": "\+41 41 5(62 97|63 99) 00"/);
@@ -159,7 +161,7 @@ test('/zurich/ laedt kein Seitenskript mit eigener Anrufmessung, anruf.js meldet
   // ga4Zustaendig() dort wahr, und jeder tel:-Klick der Seite geht als phone_click an GA4.
   const html = readFileSync(join(here, '..', 'zurich/index.html'), 'utf8');
   assert.doesNotMatch(html, /<script\b[^>]*\bsrc="[^"]*js\/(longstay|grenchen)-page\.js"/);
-  assert.match(html, /<script\b[^>]*\bsrc="\.\.\/js\/anruf\.js"/);
+  assert.match(html, /<script\b[^>]*\bsrc="\.\.\/js\/anruf\.js(?:\?v=[0-9a-f]{8})?"/); // ?v= seit F3, siehe tests/assets.test.mjs
 });
 
 test('die Richtlinie der vier Seiten erlaubt den Anruf-Loader von gstatic', () => {

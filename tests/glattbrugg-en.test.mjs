@@ -211,14 +211,15 @@ test('Kriterium 2: die Nav verweist auf die Schwesterseite mit lang und hreflang
 test('Kriterium 3: Skripte am Ende genau nach K5, alle defer, nichts Verbotenes, plausible.init()', () => {
   const body = html.slice(html.indexOf('<body'));
   const liste = [...body.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)].map((m) => ({
-    src: m[1].replace(/^(\.\.\/)+/, ''), defer: /\sdefer(\s|>)/.test(m[0])
+    // ?v= seit F3 (17.12.2026), das pinnt tests/assets.test.mjs; hier zaehlt nur die Datei.
+    src: m[1].replace(/^(\.\.\/)+/, '').replace(/\?v=[0-9a-f]{8}$/, ''), defer: /\sdefer(\s|>)/.test(m[0])
   }));
   assert.deepEqual(liste.map((s) => s.src), dom.scripts_end);
   for (const s of liste) assert.ok(s.defer, `${s.src} ohne defer`);
   for (const wort of dom.forbidden) assert.ok(!html.includes(wort), `${wort} darf nicht vorkommen`);
   assert.match(html, /plausible\.init\(\)/);
-  assert.match(html, /<script src="\.\.\/js\/consent\.js"><\/script>/);
-  assert.match(html, /<script defer src="\.\.\/js\/meta\.js"><\/script>/);
+  assert.match(html, /<script src="\.\.\/js\/consent\.js(?:\?v=[0-9a-f]{8})?"><\/script>/);
+  assert.match(html, /<script defer src="\.\.\/js\/meta\.js(?:\?v=[0-9a-f]{8})?"><\/script>/);
 });
 
 test('Kriterium 3: jede ID aus dem Fixture genau einmal, jeder Abschnitt einmal in Reihenfolge', () => {
@@ -342,7 +343,8 @@ test('Kriterium 5: noscript in #suiten ist englisch und nennt Telefon und Adress
 });
 
 test('Kriterium 5: alle lokalen Verweise der Seite existieren, ausser dem Seitenskript von Segment 3 (Konsole ohne 404)', (t) => {
-  const refs = [...html.matchAll(/\b(?:src|href)="([^"#:]+)"/g)].map((m) => m[1])
+  // ?v= an Skripten seit F3 (17.12.2026): gesucht wird die Datei ohne Schluessel.
+  const refs = [...html.matchAll(/\b(?:src|href)="([^"#:]+)"/g)].map((m) => m[1].replace(/\?v=[0-9a-f]{8}$/, ''))
     .filter((r) => !/^(https?:|mailto:|tel:)/.test(r));
   assert.ok(refs.length >= 10);
   const fehlt = [];

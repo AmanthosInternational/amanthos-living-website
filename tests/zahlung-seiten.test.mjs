@@ -15,8 +15,10 @@ function htmlDateien(ordner = '') {
 }
 
 test('genau fuenf Seiten laden booking.js, jede laedt zahlung.js davor', () => {
-  const mitMaske = htmlDateien().filter((f) => /<script src="[^"]*js\/booking\.js"/.test(quelle(f)));
-  const davor = mitMaske.filter((f) => /<script src="(\.\.?)\/js\/zahlung\.js" defer><\/script>[\s\S]*<script src="\1\/js\/booking\.js" defer><\/script>/.test(quelle(f)));
+  // Seit F3 (17.12.2026) traegt jedes lokale Skript ?v=<Inhalts-Pruefsumme> und die Maske
+  // laedt js/booking.min.js; das pinnt tests/assets.test.mjs, hier zaehlt nur die Datei.
+  const mitMaske = htmlDateien().filter((f) => /<script src="[^"]*js\/booking(\.min)?\.js[?"]/.test(quelle(f)));
+  const davor = mitMaske.filter((f) => /<script src="(\.\.?)\/js\/zahlung\.js(\?v=[0-9a-f]{8})?" defer><\/script>[\s\S]*<script src="\1\/js\/booking\.min\.js\?v=[0-9a-f]{8}" defer><\/script>/.test(quelle(f)));
   assert.deepEqual(mitMaske.sort(), ['appartements-nyon/index.html', 'index.html', 'nyon/index.html', 'solothurn/index.html', 'zurich/index.html']);
   assert.deepEqual(davor.sort(), mitMaske);
 });
