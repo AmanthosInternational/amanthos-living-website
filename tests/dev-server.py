@@ -26,6 +26,7 @@ Legt nie eine Datei an und ist kein Produktivcode.
 Aufruf: python3 tests/dev-server.py [port]
 """
 import json
+import re
 import os
 import sys
 from datetime import date
@@ -35,7 +36,8 @@ from urllib.parse import parse_qs, urlparse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIXTURES = os.path.join(ROOT, "tests", "fixtures")
 LIVE_API = "https://amanthos-website-api.onrender.com"
-BOOKING_TAG = '<script src="./js/booking.js" defer></script>'
+# Seit F3 (17.12.2026) laedt die Seite js/booking.min.js mit Versionsschluessel.
+BOOKING_TAG = re.compile(r'<script src="\./js/booking(?:\.min)?\.js(?:\?v=[0-9a-f]{8})?" defer></script>')
 HARNESS = (
     "<script>"
     "(function(){var prev=window.gtag;window.__gtagCalls=[];"
@@ -136,12 +138,12 @@ class Harness(SimpleHTTPRequestHandler):
         if parsed.path == "/api/offers":
             return self._offers(query)
         if parsed.path in ("/", "/index.html"):
-            html = read(ROOT, "index.html").replace(BOOKING_TAG, HARNESS + BOOKING_TAG, 1)
+            html = BOOKING_TAG.sub(lambda m: HARNESS + m.group(0), read(ROOT, "index.html"), count=1)
             return self._text(html, "text/html; charset=utf-8")
         if parsed.path in STUBBED_PAGES:
             return self._stubbed(STUBBED_PAGES[parsed.path])
-        if parsed.path == "/js/booking.js":
-            src = read(ROOT, "js", "booking.js").replace(LIVE_API, "")
+        if parsed.path in ("/js/booking.js", "/js/booking.min.js"):
+            src = read(ROOT, "js", parsed.path.rsplit("/", 1)[1]).replace(LIVE_API, "")
             return self._text(src, "application/javascript; charset=utf-8")
         return super().do_GET()
 
