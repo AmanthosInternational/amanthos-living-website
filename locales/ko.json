@@ -95,6 +95,7 @@
     "pay_hint": "지금 전체 금액을 카드로 결제합니다. 결제하지 않으면 예약은 {frist}분 후에 만료됩니다.",
     "pay_hint_free_until": "{datum}까지 무료로 취소할 수 있습니다.",
     "pay_hint_language": "결제 페이지는 브라우저 언어로 표시되며, 해당 페이지에서 언어를 변경할 수 있습니다.",
+    "terms_note": "당사 이용약관이 적용됩니다.",
     "pay_hint_citytax": "숙박세({betrag})는 별도로 청구됩니다.",
     "back": "뒤로",
     "processing": "처리 중...",
@@ -319,7 +320,8 @@
     "contact_title": "문의하기",
     "copyright": "© 2026 Amanthos Living. All rights reserved.",
     "privacy_policy": "개인정보 처리방침",
-    "imprint": "사업자 정보"
+    "imprint": "사업자 정보",
+    "terms": "이용약관"
   },
   "sticky_cta": {
     "price": "CHF 49/박부터",

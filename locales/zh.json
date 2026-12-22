@@ -95,6 +95,7 @@
     "pay_hint": "您现在将以银行卡支付全额。如不付款，预订将在{frist}分钟后失效。",
     "pay_hint_free_until": "{datum}前可免费取消。",
     "pay_hint_language": "付款页面将以您浏览器的语言显示，您可以在该页面上更改语言。",
+    "terms_note": "适用我们的预订条款。",
     "pay_hint_citytax": "城市税{betrag}另行收取。",
     "back": "返回",
     "processing": "处理中……",
@@ -319,7 +320,8 @@
     "contact_title": "联系方式",
     "copyright": "© 2026 Amanthos Living. 保留所有权利。",
     "privacy_policy": "隐私政策",
-    "imprint": "法律声明"
+    "imprint": "法律声明",
+    "terms": "预订条款"
   },
   "sticky_cta": {
     "price": "CHF 49/晚起",

@@ -1826,6 +1826,8 @@ if (confirmBtn) {
         guestForm.querySelector('.form-actions').style.display = 'none';
         var payHintEl = document.getElementById('payHint');
         if (payHintEl) payHintEl.hidden = true;
+        var payTermsEl = document.getElementById('payTerms');
+        if (payTermsEl) payTermsEl.hidden = true;
         var promoSection = guestForm.querySelector('.promo-code-section');
         if (promoSection) promoSection.style.display = 'none';
 

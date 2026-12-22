@@ -95,6 +95,7 @@
     "pay_hint": "You pay the full amount by card now. Without payment the reservation expires after {frist} minutes.",
     "pay_hint_free_until": "Free cancellation until {datum}.",
     "pay_hint_language": "The payment page opens in your browser's language, you can change it there.",
+    "terms_note": "Our terms and conditions apply.",
     "pay_hint_citytax": "The city tax of {betrag} is charged separately.",
     "back": "Back",
     "processing": "Processing...",
@@ -319,7 +320,8 @@
     "contact_title": "Contact",
     "copyright": "\u00a9 2026 Amanthos Living. All rights reserved.",
     "privacy_policy": "Privacy Policy",
-    "imprint": "Imprint"
+    "imprint": "Imprint",
+    "terms": "Terms"
   },
   "sticky_cta": {
     "price": "from CHF 49/night",
