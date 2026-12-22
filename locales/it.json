@@ -94,6 +94,7 @@
     "pay_continue": "Proceda al pagamento",
     "pay_hint": "L'intero importo si paga ora con carta. Senza pagamento la prenotazione scade dopo {frist} minuti.",
     "pay_hint_free_until": "Cancellazione gratuita fino al {datum}.",
+    "pay_hint_language": "La pagina di pagamento appare nella lingua del browser, che si può cambiare direttamente lì.",
     "pay_hint_citytax": "La tassa di soggiorno di {betrag} viene addebitata separatamente.",
     "back": "Indietro",
     "processing": "Elaborazione in corso...",
