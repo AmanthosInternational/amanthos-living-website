@@ -1687,6 +1687,7 @@ function payHintText() {
   if (due) text += ' ' + _polT('booking.pay_hint_free_until', 'Free cancellation until {datum}.').replace('{datum}', due);
   var tax = offerCityTax(selectedOffer);
   if (tax > 0) text += ' ' + _polT('booking.pay_hint_citytax', 'The city tax of {betrag} is charged separately.').replace('{betrag}', offerCurrency(selectedOffer) + ' ' + tax.toFixed(2));
+  text += ' ' + _polT('booking.pay_hint_language', 'The payment page opens in your browser\'s language, you can change it there.');
   return text;
 }
 function updatePayHint() {

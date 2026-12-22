@@ -76,6 +76,7 @@
     "pay_continue": "Continuer vers le paiement",
     "pay_hint": "Vous payez maintenant le montant total par carte. Sans paiement, la réservation expire après {frist} minutes.",
     "pay_hint_free_until": "Annulation gratuite jusqu'au {datum}.",
+    "pay_hint_language": "La page de paiement s'affiche dans la langue de votre navigateur, vous pouvez la changer sur place.",
     "pay_hint_citytax": "La taxe de séjour de {betrag} est facturée séparément.",
     "back": "Retour",
     "processing": "Traitement en cours...",

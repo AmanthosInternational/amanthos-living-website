@@ -102,22 +102,22 @@ test('Kurtaxe separat (Nyon): Knopf zeigt den Kartenbetrag, die Zeile nennt die 
   assert.equal(knopftext(s.btn.innerHTML), 'Weiter zur Zahlung\u00A0· CHF\u00A0236.00');
   assert.equal(betragAufKnopf(s.btn.innerHTML), s.ctx.payTotal());
   assert.equal(betragAufKnopf(s.btn.innerHTML) + 18, gesamtZeile(s));
-  assert.match(s.hint.textContent, / Die Kurtaxe von CHF 18\.00 wird separat belastet\.$/);
-  assert.match(seite({ offer: NYON, sprache: 'fr' }).hint.textContent, /La taxe de séjour de CHF 18\.00 est facturée séparément\.$/);
+  assert.match(s.hint.textContent, / Die Kurtaxe von CHF 18\.00 wird separat belastet\. Die Zahlungsseite [^.]+\.$/);
+  assert.match(seite({ offer: NYON, sprache: 'fr' }).hint.textContent, /La taxe de séjour de CHF 18\.00 est facturée séparément\. La page de paiement [^.]+\.$/);
   assert.ok(!/Kurtaxe/.test(seite().hint.textContent));
 });
 
 test('Hinweis bei erstattbarer Rate: volle Zahlung per Karte, 90 Minuten, Stornofrist aus dem Angebot', () => {
   const { hint } = seite();
   assert.equal(hint.hidden, false);
-  assert.equal(hint.textContent, 'Sie bezahlen jetzt den vollen Betrag per Karte. Ohne Zahlung verfällt die Reservierung nach 90 Minuten. Kostenlose Stornierung bis 20.01.2027.');
-  assert.equal(seite({ sprache: 'en' }).hint.textContent, 'You pay the full amount by card now. Without payment the reservation expires after 90 minutes. Free cancellation until 20.01.2027.');
+  assert.equal(hint.textContent, 'Sie bezahlen jetzt den vollen Betrag per Karte. Ohne Zahlung verfällt die Reservierung nach 90 Minuten. Kostenlose Stornierung bis 20.01.2027. ' + LOCALES.de.booking.pay_hint_language);
+  assert.equal(seite({ sprache: 'en' }).hint.textContent, 'You pay the full amount by card now. Without payment the reservation expires after 90 minutes. Free cancellation until 20.01.2027. ' + LOCALES.en.booking.pay_hint_language);
 });
 
 test('Hinweis bei nicht erstattbarer Rate oder ohne Frist im Angebot: keine Stornofrist', () => {
   assert.ok(!/Stornierung/.test(seite({ offer: NONREF }).hint.textContent));
   assert.ok(!/Stornierung/.test(seite({ offer: angebot({ category: 'Refundable' }) }).hint.textContent));
-  assert.match(seite({ offer: NONREF }).hint.textContent, /90 Minuten\.$/);
+  assert.match(seite({ offer: NONREF }).hint.textContent, /90 Minuten\. Die Zahlungsseite [^.]+\.$/);
 });
 
 test('die Frist kommt aus js/zahlung.js, fehlt das Modul, gelten 90 Minuten', () => {
@@ -149,7 +149,7 @@ test('waehrend die Buchung laeuft, bleibt der Fortschrittstext auf dem Knopf', (
 test('keine Aussage, die der Code nicht kennt: alle Sprachen, keine weiteren Zahlarten', () => {
   for (const lang of SPRACHEN) {
     const b = LOCALES[lang].booking;
-    for (const key of ['pay_continue', 'pay_hint', 'pay_hint_free_until', 'pay_hint_citytax']) assert.ok(b[key], lang + ' ' + key);
+    for (const key of ['pay_continue', 'pay_hint', 'pay_hint_free_until', 'pay_hint_citytax', 'pay_hint_language']) assert.ok(b[key], lang + ' ' + key);
     assert.ok(!/twint|paypal|apple|google pay|rechnung|invoice|facture|fattura/i.test(b.pay_hint), lang);
     assert.ok(b.pay_hint.includes('{frist}') && b.pay_hint_free_until.includes('{datum}') && b.pay_hint_citytax.includes('{betrag}'), lang);
   }
@@ -197,7 +197,7 @@ test('Verdrahtung Nyon: Knopf vor dem Klick = totalAmount der Buchung, Zeile nen
   const vorher = knopftext(knopf.innerHTML);
   const hinweis = s.doc.getElementById('payHint');
   assert.equal(hinweis.hidden, false);
-  assert.match(hinweis.textContent, /expires after 90 minutes\..*The city tax of CHF 18\.00 is charged separately\.$/);
+  assert.match(hinweis.textContent, /expires after 90 minutes\..*The city tax of CHF 18\.00 is charged separately\. The payment page [^.]+\.$/);
   for (const [id, wert] of [['guest-first', 'Test'], ['guest-last', 'Gast'], ['guest-email', 'gast@example.com'], ['guest-phone', '']]) {
     s.doc.getElementById(id).value = wert;
   }
