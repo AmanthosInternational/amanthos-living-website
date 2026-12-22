@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Content-Security-Policy. Muss als ERSTES im head stehen, sonst greift sie fuer
+       bereits geparste Elemente nicht. GitHub Pages erlaubt keine eigenen HTTP-Header,
+       deshalb als Meta-Tag; damit steht auch Report-Only nicht zur Verfuegung.
+       Erhoben am 28.08.2026 aus einem echten Seitenaufruf mit Zustimmung plus
+       vollstaendiger Code-Suche, nicht von der Schwesterseite kopiert.
+       frame-src td.doubleclick.net: Cookie-Abgleich der Google-Ads-Conversion. Sonst
+       bettet die Seite nichts ein; Adyen laeuft ueber eine Weiterleitung
+       (window.location.href in js/booking.js), nicht im iframe.
+       Die Google-Ads-Domains sind am 29.08.2026 aus einem echten Conversion-Lauf
+       erhoben, nicht aus der Doku geraten: googleadservices.com liefert das
+       Conversion-Skript, googleads.g.doubleclick.net wird als Skript nachgeladen,
+       pagead2.googlesyndication.com und ad.doubleclick.net nehmen die collect-Pings.
+       Die Laenderdomains google.ch bis google.co.uk: gtag schickt den
+       1p-conversion-Ping zusaetzlich an die Google-Domain des Besucherlandes. Fehlt
+       eine, geht nur diese Kopie verloren; gezaehlt wird ueber googleadservices.com.
+       fonts.googleapis.com und fonts.gstatic.com: nur fuer die CJK-Fassungen, die
+       js/i18n.js nachlaedt. Ohne sie stehen ja, zh und ko ohne Schrift da. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://browser.sentry-cdn.com https://www.googletagmanager.com https://plausible.io https://connect.facebook.net https://www.googleadservices.com https://googleads.g.doubleclick.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https://amanthos-website-api.onrender.com https://plausible.io https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com https://stats.g.doubleclick.net https://o4511372064915456.ingest.de.sentry.io https://browser.sentry-cdn.com https://www.facebook.com https://www.googleadservices.com https://googleads.g.doubleclick.net https://www.google.com https://pagead2.googlesyndication.com https://ad.doubleclick.net https://www.google.ch https://www.google.de https://www.google.at https://www.google.fr https://www.google.it https://www.google.co.uk; worker-src 'self' blob:; frame-src https://td.doubleclick.net; form-action 'self'; base-uri 'self'; object-src 'none'">
+
+  <!-- Consent Mode v2 defaults + cookie banner (must run before gtag) -->
+  <!-- Testschalter ?notrack (js/notrack.js): vor jedem Analytics-Aufruf -->
+  <script src="../js/notrack.js?v=80ed1a96"></script>
+  <script src="../js/consent.js?v=0686cf66"></script>
+  <script defer src="../js/meta.js?v=91ab1065"></script>
+  <!-- Google Analytics 4 -->
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-8LPLG0BPJ6');
+      gtag('config', 'AW-702540316', { allow_enhanced_conversions: true });
+      // gtag.js wiegt 183 KB uebertragen. Bei Ablehnung wurde es bisher trotzdem
+      // geholt und danach vom ga-disable-Kill-Switch stillgelegt. Jetzt kommt es
+      // nur, wenn keine Ablehnung gespeichert ist; wer spaeter zustimmt, bekommt
+      // es ueber am:consent-change sofort nachgereicht.
+      (function () {
+        var geholt = false;
+        function laden() {
+          if (geholt || window.amNotrack) return;
+          geholt = true;
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.googletagmanager.com/gtag/js?id=G-8LPLG0BPJ6';
+          (document.head || document.documentElement).appendChild(s);
+        }
+        var wahl = null;
+        try { wahl = window.localStorage.getItem('am_consent_analytics'); } catch (e) { /* Privatmodus */ }
+        if (wahl !== 'denied') { laden(); }
+        document.addEventListener('am:consent-change', function (e) {
+          if (e && e.detail && e.detail.state === 'granted') { laden(); }
+        });
+      })();
+    </script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Terms and Conditions | Amanthos Living</title>
+  <meta name="description" content="General terms and conditions for direct bookings with Amanthos Living AG, in English and German.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://www.amanthosliving.com/terms/">
+  <link rel="icon" href="../images/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/PlayfairDisplay.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/Inter.woff2" as="font" type="font/woff2" crossorigin>
+  <style>@font-face{font-family:'Playfair Display';font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/fonts/PlayfairDisplay.woff2) format('woff2')}@font-face{font-family:'Inter';font-style:normal;font-weight:300 700;font-display:swap;src:url(/assets/fonts/Inter.woff2) format('woff2')}</style>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    .legal-hero {
+      background: var(--color-primary);
+      padding: 7rem 1.5rem 3rem;
+      text-align: center;
+    }
+    .legal-hero h1 {
+      font-family: var(--font-heading);
+      font-size: clamp(2rem, 4vw, 3rem);
+      color: #fff;
+      font-weight: 700;
+    }
+    .legal-content {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 3rem 1.5rem 5rem;
+    }
+    .legal-content h2 {
+      font-family: var(--font-heading);
+      font-size: 1.4rem;
+      color: var(--color-primary);
+      margin: 2.5rem 0 1rem;
+    }
+    .legal-content h2:first-of-type {
+      margin-top: 0;
+    }
+    .legal-content p {
+      font-size: 0.95rem;
+      color: var(--color-text-muted);
+      line-height: 1.8;
+      margin-bottom: 1rem;
+    }
+    .legal-content ul { margin: 0 0 1rem 1.2rem; }
+    .legal-content li { font-size: 0.95rem; color: var(--color-text-muted); line-height: 1.8; }
+    .legal-content h2.titel { font-size: clamp(1.7rem, 4vw, 2.2rem); hyphens: auto; }
+    .legal-content section { margin-top: 4rem; }
+    .legal-content a {
+      color: var(--color-accent);
+    }
+    .legal-content a:hover {
+      color: var(--color-accent-hover);
+    }
+    .nav {
+      background: rgba(255,255,255,0.95);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+      padding: 0.75rem 2rem;
+    }
+    .nav .nav-logo { color: var(--color-primary); }
+    .nav .nav-links a { color: var(--color-text); }
+    .nav .hamburger span { background: var(--color-primary); }
+  </style>
+  <!-- Sentry: error + performance monitoring. Config in js/sentry-init.js -->
+  <script src="https://browser.sentry-cdn.com/10.68.0/bundle.tracing.min.js"
+          integrity="sha384-IDGicfmkFBjzbyXFRgxkdVAjmPeBqxWZUv7oUbKSCAc+OEMdNXzrciXnPJzd17Xc"
+          crossorigin="anonymous" defer></script>
+  <script src="../js/sentry-init.js?v=e03975ef" defer></script>
+  <!-- Privacy-friendly analytics by Plausible -->
+  <script async src="https://plausible.io/js/pa-mc5nRTWoiejRsYUjlX_QM.js"></script>
+  <script>
+    window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)},plausible.init=plausible.init||function(i){plausible.o=i||{}};
+    plausible.init()
+  </script>
+</head>
+<body>
+
+  <!-- Navigation -->
+  <nav class="nav" id="nav" role="navigation" aria-label="Main navigation">
+    <a href="../" class="nav-logo" aria-label="Amanthos Living Home">Amanthos Living</a>
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="navLinks">
+      <li><a href="../#locations">Locations</a></li>
+      <li><a href="../#why-us">Why Us</a></li>
+      <li><a href="../#reviews">Reviews</a></li>
+      <li><a href="../#faq">FAQ</a></li>
+      <li><a href="../#booking" class="nav-cta">Book Now</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <section class="legal-hero">
+      <h1>General Terms and Conditions for Direct Bookings</h1>
+    </section>
+
+    <div class="legal-content">
+      <p><a href="#de" hreflang="de" lang="de">Deutsche Fassung</a></p>
+
+      <h2>1. Scope and contracting party</h2>
+      <p>These terms apply to bookings made on amanthosliving.com. Your contracting party is Amanthos Living AG, Früemattli 1, 6404 Greppen, Switzerland, CHE-492.782.588. It operates the properties Zurich Airport, Oberhauserstrasse 30, 8152 Glattbrugg, and, for stays until 31 January 2027, Nyon, Rue du Château 11, 1266 Duillier. These terms do not apply to rental agreements. If you book through another portal, the terms of that portal and the rate chosen there apply.</p>
+      <h2>2. Booking</h2>
+      <p>When you submit your booking, we hold your apartment for 90 minutes. The contract is concluded once your payment has been received. If no payment is received within this time, the reservation expires at no cost to you.</p>
+      <h2>3. Prices and city tax</h2>
+      <p>The total amount in Swiss francs shown before payment applies. Value added tax is included. If a city tax is due, it is shown before payment and charged separately.</p>
+      <h2>4. Payment</h2>
+      <p>You pay the full amount by card when booking. Payment is made on the payment page of our service providers Apaleo and Adyen. We neither see nor store your card details.</p>
+      <h2>5. Cancellation and no-show</h2>
+      <ul>
+        <li>Flexible rate: you can cancel free of charge until the time stated with the rate and in your booking. After that we charge the entire stay.</li>
+        <li>Non-refundable rate: free cancellation is not possible. If you cancel, we charge the entire stay.</li>
+        <li>If you do not arrive, we charge the entire stay.</li>
+        <li>If you cancel in time, we refund the amount paid to the means of payment you used.</li>
+        <li>Send your cancellation to <a href="mailto:info@amanthosliving.com">info@amanthosliving.com</a>.</li>
+      </ul>
+      <h2>6. No statutory right of withdrawal</h2>
+      <p>Swiss law does not provide a right of withdrawal for bookings made on a website. The cancellation terms of your rate apply.</p>
+      <h2>7. Arrival and departure</h2>
+      <p>Your apartment is ready from 3:00 pm. On the day of departure, please vacate it by 11:00 am. Check-in is digital: you will receive your access details by email before arrival.</p>
+      <h2>8. Liability</h2>
+      <p>We are liable in accordance with the law. Articles 487 to 489 of the Swiss Code of Obligations apply to items you bring with you: if we are not at fault, our liability is limited to CHF 1000 per guest. Please hand in valuables, larger sums of money and securities for safekeeping. Report any damage as soon as you discover it, otherwise your claim lapses.</p>
+      <h2>9. Contact</h2>
+      <p><a href="mailto:info@amanthosliving.com">info@amanthosliving.com</a>. Our <a href="../privacy/">privacy policy</a> explains how we process your data.</p>
+      <h2>10. Law and jurisdiction</h2>
+      <p>Swiss law applies. The place of jurisdiction is Greppen. Mandatory places of jurisdiction remain reserved: as a consumer you may also bring an action at your place of residence.</p>
+      <p>If the German and the English version differ, the German version prevails.</p>
+      <p>Last updated: 22 December 2026</p>
+
+      <section lang="de" id="de">
+        <h2 class="titel">Allgemeine Geschäftsbedingungen für Direktbuchungen</h2>
+
+        <h2>1. Geltung und Vertragspartner</h2>
+        <p>Diese Bedingungen gelten für Buchungen auf amanthosliving.com. Ihr Vertragspartner ist die Amanthos Living AG, Früemattli 1, 6404 Greppen, Schweiz, CHE-492.782.588. Sie betreibt die Häuser Zürich Airport, Oberhauserstrasse 30, 8152 Glattbrugg, und, für Aufenthalte bis 31. Januar 2027, Nyon, Rue du Château 11, 1266 Duillier. Diese Bedingungen gelten nicht für Mietverträge. Buchen Sie über ein anderes Portal, gelten dessen Bedingungen und die dort gewählte Rate.</p>
+        <h2>2. Buchung</h2>
+        <p>Mit dem Absenden der Buchung reservieren wir Ihr Apartment für 90 Minuten. Der Vertrag kommt zustande, sobald Ihre Zahlung eingegangen ist. Geht in dieser Zeit keine Zahlung ein, verfällt die Reservierung ohne Kosten für Sie.</p>
+        <h2>3. Preise und Kurtaxe</h2>
+        <p>Es gilt der Gesamtbetrag in Schweizer Franken, der vor der Zahlung angezeigt wird. Die Mehrwertsteuer ist inbegriffen. Fällt eine Kurtaxe an, wird sie vor der Zahlung ausgewiesen und separat belastet.</p>
+        <h2>4. Zahlung</h2>
+        <p>Sie bezahlen den vollen Betrag bei der Buchung per Karte. Die Zahlung läuft über die Zahlungsseite unserer Dienstleister Apaleo und Adyen. Ihre Kartendaten sehen und speichern wir nicht.</p>
+        <h2>5. Stornierung und Nichtanreise</h2>
+        <ul>
+          <li>Flexible Rate: Sie stornieren kostenlos bis zu dem Zeitpunkt, der bei der Rate und in Ihrer Buchung steht. Danach verrechnen wir den ganzen Aufenthalt.</li>
+          <li>Nicht erstattbare Rate: Eine kostenlose Stornierung ist nicht möglich. Bei einer Stornierung verrechnen wir den ganzen Aufenthalt.</li>
+          <li>Reisen Sie nicht an, verrechnen wir den ganzen Aufenthalt.</li>
+          <li>Stornieren Sie rechtzeitig, erstatten wir den bezahlten Betrag auf das Zahlungsmittel zurück, mit dem Sie bezahlt haben.</li>
+          <li>Eine Stornierung senden Sie an <a href="mailto:info@amanthosliving.com">info@amanthosliving.com</a>.</li>
+        </ul>
+        <h2>6. Kein gesetzliches Widerrufsrecht</h2>
+        <p>Das Schweizer Recht sieht für Buchungen auf einer Website kein Widerrufsrecht vor. Es gelten die Stornobedingungen Ihrer Rate.</p>
+        <h2>7. An- und Abreise</h2>
+        <p>Ihr Apartment ist ab 15:00 Uhr bereit. Am Abreisetag geben Sie es bis 11:00 Uhr frei. Der Check-in ist digital: Die Zugangsinformationen erhalten Sie vor der Anreise per E-Mail.</p>
+        <h2>8. Haftung</h2>
+        <p>Wir haften nach dem Gesetz. Für eingebrachte Sachen gelten Artikel 487 bis 489 des Obligationenrechts: Trifft uns kein Verschulden, haften wir je Gast bis CHF 1000. Geben Sie Kostbarkeiten, grössere Geldbeträge und Wertpapiere zur Aufbewahrung ab. Melden Sie einen Schaden sofort, wenn Sie ihn entdecken, sonst erlischt Ihr Anspruch.</p>
+        <h2>9. Kontakt</h2>
+        <p><a href="mailto:info@amanthosliving.com">info@amanthosliving.com</a>. Wie wir Ihre Daten bearbeiten, steht in der <a href="../privacy/">Datenschutzerklärung</a>.</p>
+        <h2>10. Recht und Gerichtsstand</h2>
+        <p>Es gilt Schweizer Recht. Gerichtsstand ist Greppen. Zwingende Gerichtsstände bleiben vorbehalten: Als Konsumentin oder Konsument können Sie auch an Ihrem Wohnsitz klagen.</p>
+        <p>Stand: 22. Dezember 2026</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <h3>Amanthos Living</h3>
+          <p>Premium serviced apartments in Switzerland. Hotel comfort meets home peace.</p>
+          <div class="footer-social">
+            <a href="https://www.linkedin.com/company/amanthos-living" target="_blank" rel="noopener" aria-label="LinkedIn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+            </a>
+            <a href="https://www.instagram.com/amanthosliving" target="_blank" rel="noopener" aria-label="Instagram">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+            </a>
+            <a href="https://www.youtube.com/@amanthos" target="_blank" rel="noopener" aria-label="YouTube">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+            </a>
+          </div>
+        </div>
+        <div class="footer-links">
+          <h4>Locations</h4>
+          <ul>
+            <li><a href="../zurich/">Zurich Airport</a></li>
+            <li><a href="../solothurn/">Solothurn / Grenchen</a></li>
+            <li><a href="../nyon/">Nyon / Duillier</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Company</h4>
+          <ul>
+            <li><a href="../#why-us">About Us</a></li>
+            <li><a href="../#faq">FAQ</a></li>
+            <li><a href="../#contact">Contact</a></li>
+          </ul>
+        </div>
+        <div class="footer-contact">
+          <h4>Contact</h4>
+          <p>Früemattli 1, 6404 Greppen, Switzerland</p>
+          <p><a href="mailto:info@amanthosliving.com">info@amanthosliving.com</a></p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>&copy; 2026 Amanthos Living. All rights reserved.</p>
+        <div class="footer-legal">
+          <a href="../privacy/">Privacy Policy</a>
+          <a href="../imprint/">Imprint</a>
+          <a href="../terms/">Terms</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Hamburger menu toggle
+    const hamburger = document.getElementById('hamburger');
+    const navLinks = document.getElementById('navLinks');
+    if (hamburger && navLinks) {
+      hamburger.addEventListener('click', () => {
+        navLinks.classList.toggle('open');
+        hamburger.classList.toggle('active');
+        hamburger.setAttribute('aria-expanded', navLinks.classList.contains('open'));
+      });
+    }
+  </script>
+</body>
+</html>

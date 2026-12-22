@@ -19,7 +19,7 @@ const META = lies('js', 'meta.js');
 
 // Die 14 Seiten mit Analytik; screen/zurich-airport hat nur Plausible.
 const MIT_CONSENT = ['404.html', 'index.html', 'zurich/index.html', 'solothurn/index.html', 'nyon/index.html',
-  'appartements-nyon/index.html', 'grenchen-louer/index.html', 'grenchen-mieten/index.html', 'imprint/index.html',
+  'appartements-nyon/index.html', 'grenchen-louer/index.html', 'grenchen-mieten/index.html', 'imprint/index.html', 'terms/index.html',
   'privacy/index.html', 'nyon-louer/index.html', 'long-stay-zurich-airport/index.html',
   'longstay-zuerich-flughafen/index.html'];
 const NUR_PLAUSIBLE = ['screen/zurich-airport/index.html'];

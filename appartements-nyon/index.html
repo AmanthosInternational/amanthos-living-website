@@ -309,6 +309,8 @@
         </div>
         <!-- Zeile vor dem letzten Knopf: volle Zahlung jetzt, Frist, Stornofrist, separate Kurtaxe (js/booking.js) -->
         <p id="payHint" hidden style="margin:1rem 0 .75rem;font-size:.9rem;line-height:1.5;color:var(--color-text);"></p>
+        <!-- Eigene AGB, neuer Tab, damit die Buchung offen bleibt -->
+        <p id="payTerms" style="margin:0 0 .75rem;font-size:.9rem;line-height:1.5;"><a href="../terms/" hreflang="en" target="_blank" rel="noopener" style="text-decoration:underline;color:var(--color-text);">Nos conditions générales de vente (CGV) s'appliquent.</a></p>
         <div class="form-actions"><button class="btn btn-accent btn-lg" id="confirmBookingBtn">Continuer vers le paiement</button><button class="btn btn-outline" id="cancelBookingBtn">Retour</button></div>
         <div id="bookingStatus" class="booking-status" style="display:none"></div>
       </div>
@@ -342,6 +344,7 @@
           <a href="../">Accueil</a>
           <a href="../privacy/" hreflang="en">Confidentialité</a>
           <a href="../imprint/" hreflang="en">Mentions légales</a>
+          <a href="../terms/" hreflang="en">CGV</a>
           <!-- js/consent.js gehoert der Verdrahtung; die Seite ruft nur die oeffentliche
                Schnittstelle window.amConsent.open() auf, wie privacy/index.html. -->
           <button type="button" id="consentSettingsBtn" onclick="if(window.amConsent){window.amConsent.open();}">Paramètres des cookies</button>
@@ -354,7 +357,7 @@
   <script src="../js/i18n.js?v=b36749f0" defer></script>
   <script src="../js/app.js?v=9b581593" defer></script>
   <script src="../js/deeplink.js?v=b83d4e0c" defer></script>
-  <script src="../js/booking.min.js?v=15e2e33a" defer></script>
+  <script src="../js/booking.min.js?v=96d78e5b" defer></script>
   <script src="../js/chat.js?v=8e0a677d" defer></script>
 </body>
 </html>
