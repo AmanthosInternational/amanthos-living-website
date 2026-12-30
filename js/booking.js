@@ -931,6 +931,7 @@ if (promoInput) {
 // Search button
 if (searchBtn) {
   searchBtn.addEventListener('click', function () {
+    if (!schrittVomDeeplink) wieder = null;  // eine Suche von Hand: gemerkte Angaben gelten nicht mehr
     var locationVal = locationInput ? locationInput.value : '';
     var checkin = document.getElementById('bb-checkin');
     var checkout = document.getElementById('bb-checkout');
@@ -1696,6 +1697,13 @@ function confirmBtnHtml() {
 function zahlungDrin() {
   return !!window.amZahlungDrin && !!window.amZahlungDrinHaus && window.amZahlungDrin.moeglich(angebotsAntwort);
 }
+function drinVorgang() {
+  try { return JSON.parse(localStorage.getItem('amZahlungDrin.v1')) || {}; } catch (e) { return {}; }
+}
+function versuchOffen() {
+  var z = drinVorgang();
+  return !!window.amZahlungDrin && !!window.amZahlungDrinHaus && !!z.vorgang && !z.gemeldet;
+}
 function payHintText() {
   var total = selectedOffer ? payTotal() : 0;
   if (!(total > 0)) return '';
@@ -1872,7 +1880,13 @@ if (confirmBtn) {
       });
     }
 
-    if (!zahlungDrin()) { buchen(); return; }
+    // Ein offener Zahlversuch geht vor, auch wenn das Backend den Weg inzwischen abgeschaltet hat:
+    // erst sein Ausgang, dann fuehrt das Modul von selbst zu buchen().
+    if (!zahlungDrin() && !versuchOffen()) {
+      if (window.amZahlungAngaben) window.amZahlungAngaben.vergessen();
+      buchen();
+      return;
+    }
     // In der Seite bezahlen: gebucht wird erst nach der Zahlung, der Server vergleicht die
     // gezeigte Summe mit seiner eigenen. buchen() kommt hoechstens einmal und nur, solange
     // kein Zahlversuch hinausging. Extras und Kinder gehen nur hier als eigene Felder mit.
@@ -2242,7 +2256,9 @@ function applyDeepLink() {
     if (wieder && wieder.auswahl.suche) lande = String(wieder.auswahl.suche); else wieder = null;
     // Belegungsgrenzen und Sprachen kommen aus dem Bestand, nicht aus dem Parser.
     deepLink = window.amDeepLink.parse(lande, {
-      today: new Date(), properties: MAX_GUESTS, langs: window.amLangs || [], defaultProperty: null
+      today: new Date(), properties: MAX_GUESTS, langs: window.amLangs || [], defaultProperty: null,
+      // Die eigene Suche des Gasts darf laenger sein als ein fremder Link.
+      maxNights: wieder ? 730 : 0, maxLeadDays: wieder ? 1095 : 0
     });
   } catch (e) {
     deepLink = null;
@@ -2274,11 +2290,19 @@ var drinGestartet = false;   // dieser Seitenaufruf hat die Zahlung geoeffnet
 function drinEreignis(name, daten) {
   // Zurueck von Bank oder Twint ist keine Suche ausgefuellt, das Haus steht nur noch im Vorgang.
   if (name === 'payment_completed') {
-    try { kaufHaus = JSON.parse(localStorage.getItem('amZahlungDrin.v1')).haus || ''; } catch (e) { /* dann aus der Suche */ }
+    kaufHaus = drinVorgang().haus || '';
   }
   gtmPush(name, daten);
   kaufHaus = '';
-  if (name === 'booking_confirmed' && drinGestartet) resetBookingFlow();
+  if (name === 'booking_confirmed') nachKauf();
+}
+
+// Den Kauf kann auch eine andere Seite gemeldet haben: die Rueckkehr von der Bank, waehrend diese
+// im Browserspeicher lag, oder ein zweiter Tab.
+function nachKauf() {
+  if (!drinGestartet || !drinVorgang().gemeldet) return;
+  drinGestartet = false;
+  resetBookingFlow();
 }
 
 // Werte von Living (js/zahlung-drin-living.js), der Dialog nennt eine separat belastete Kurtaxe.
@@ -2292,6 +2316,7 @@ function drinEinrichten(kurtaxe, waehrung) {
 // Nie zwei Dialoge: ist aus beiden Wegen etwas offen, wartet der Stand des Zahlungslinks
 // (js/zahlung.js) verborgen, bis der Dialog der neuen Zahlung zu ist.
 function einDialog() {
+  nachKauf();
   var alt = document.querySelector('.amz-grund'), neu = document.querySelector('.amzd-grund');
   if (!alt || (alt.style.display === 'none') === !!neu) return;
   alt.style.display = neu ? 'none' : '';
@@ -2314,6 +2339,7 @@ else document.addEventListener('am:deeplink-ready', applyDeepLink, { once: true 
 // Public API for external use (e.g. location card buttons)
 window.amanthosBooking = {
   setSearch: function (params) {
+    wieder = null;
     searchParams = params;
     fetchOffers();
   },

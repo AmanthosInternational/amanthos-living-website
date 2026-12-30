@@ -332,6 +332,84 @@ test('start: neu aufgerufen statt neu geladen, oder nach der Buchung, bleibt das
   assert.deepEqual(felder(await nochmals(gebuchte, 'reload')), ['', '', '', '']);
 });
 
+// Eine andere Suche von Hand, danach das erste Angebot gewaehlt.
+async function sucheVonHand(s, suche) {
+  s.fenster.amanthosBooking.setSearch({ adults: '2', children: '0', ...suche });
+  await ruhe();  // die Uhr bleibt stehen: eine zweite Seite beginnt im Stummel wieder bei START
+  await ruhe();
+  s.fenster.hoerer.popstate.forEach((f) => f({ state: { amBuchung: 'extras', index: 0 } }));
+}
+const zurBank = () => ok({ ergebnis: 'aktion', action: { type: 'redirect', method: 'GET', url: 'https://bank.example.test/x' } });
+
+test('start: auch ein langer Aufenthalt steht nach Ablehnung und Neuladen wieder da', async () => {
+  const erste = await SEITEN.start.oeffnen({ zahlung: 'drin', tab: speicher(), suche: '', routen: { zahlen: ok({ ergebnis: 'abgelehnt' }) } });
+  await sucheVonHand(erste, { propertyId: 'GBAL', arrival: '2027-02-14', departure: '2027-04-15' });
+  await erste.absenden();
+  await erste.zahlen();
+  await erste.schliessen();
+  const zweite = await nochmals(erste, 'reload');
+  assert.deepEqual(felder(zweite), Object.values(GAST));
+  assert.match(zweite.spur.gets.find((g) => g.url.includes('/api/offers')).url, /departure=2027-04-15/);
+});
+
+test('start: Zurueck aus dem Browserspeicher nach dem Kauf leert die Maske, eine zweite Buchung geht weiterhin', async () => {
+  const erste = await SEITEN.start.oeffnen({ zahlung: 'drin', tab: speicher(), routen: { zahlen: zurBank() } });
+  await erste.absenden();
+  await erste.zahlen();
+  const bank = await SEITEN.start.oeffnen({ zahlung: 'drin', lager: erste.lager, tab: erste.fenster.sessionStorage, art: 'navigate', suche: `?zahlung=${VORGANG}&redirectResult=abc` });
+  await bank.fertig();
+  assert.equal(bank.sicht, 'gebucht');
+  await erste.zurueckAusSpeicher();
+  await erste.fertig();
+  assert.equal(erste.sicht, 'gebucht');
+  await erste.schliessen();
+  assert.equal(erste.doc.getElementById('guestForm').style.display, 'none');
+  const starts = () => erste.zahlwege().filter((w) => w === 'start').length;
+  erste.knopfSeite.click();
+  await erste.fertig();
+  assert.equal(starts(), 1);
+  await sucheVonHand(erste, { propertyId: 'GBAL', arrival: '2027-03-01', departure: '2027-03-04' });
+  await erste.absenden();
+  assert.deepEqual([starts(), erste.sicht, felder(erste)[0]], [2, 'zahlen', 'Testvorname']);
+});
+
+test('start: wer danach ueber den Zahlungslink bucht, findet keine alten Angaben mehr', async () => {
+  let zahlung = 'drin';
+  const s = await SEITEN.start.oeffnen({ zahlung: 'drin', tab: speicher(), routen: { '/api/offers': () => ok({ property: 'GBAL', ...HAEUSER.GBAL.angebote, zahlung }) } });
+  await s.absenden();
+  await s.schliessen();
+  assert.equal(s.fenster.amZahlungAngaben.da(), true);
+  zahlung = '';
+  await sucheVonHand(s, { propertyId: 'GBAL', arrival: '2027-03-01', departure: '2027-03-04' });
+  await s.absenden();
+  assert.deepEqual([s.bestellt().length, s.fenster.amZahlungAngaben.da()], [1, false]);
+});
+
+test('start: ein offener Zahlversuch geht vor, auch wenn das Feld inzwischen fehlt', async () => {
+  let ausgang = 'pruefung';
+  const s = await SEITEN.start.oeffnen({ lager: lagerMit(), routen: { stand: () => ok({ ergebnis: ausgang }), start: { status: 409, daten: { grund: 'aus' } } } });
+  await s.schliessen();
+  await s.absenden();
+  assert.deepEqual([s.sicht, s.bestellt().length, s.spur.ziele], ['pruefung', 0, []]);
+  ausgang = 'abgelehnt';
+  await s.vor(60000);
+  // Er ist gescheitert, der Weg abgeschaltet: genau eine Buchung ueber den Zahlungslink.
+  assert.deepEqual([s.zahlwege().includes('start'), s.bestellt().length, s.spur.ziele], [true, 1, [LINK]]);
+});
+
+test('start: findet das Wiedereinsetzen keine Angebote, bleibt eine spaetere Suche unberuehrt', async () => {
+  const erste = await SEITEN.start.oeffnen({ zahlung: 'drin', tab: speicher(), routen: { zahlen: ok({ ergebnis: 'abgelehnt' }) } });
+  await erste.absenden();
+  await erste.zahlen();
+  await erste.schliessen();
+  let leer = true;
+  const s = await nochmals(erste, 'reload', { routen: { '/api/offers': () => ok(leer ? { property: 'GBAL', nights: 3, adults: 2, offers: [] } : { property: 'NYAL', ...HAEUSER.NYAL.angebote, zahlung: 'drin' }) } });
+  leer = false;
+  s.doc.getElementById('guest-first').value = 'Neu';
+  await sucheVonHand(s, { propertyId: 'NYAL', arrival: '2027-03-01', departure: '2027-03-04' });
+  assert.equal(felder(s)[0], 'Neu');
+});
+
 const BUCHUNGSSEITEN = ['index.html', 'zurich/index.html', 'solothurn/index.html', 'nyon/index.html', 'appartements-nyon/index.html'];
 
 test('jede Buchungsseite laedt Modul und Werte vor js/zahlung.js und dem Buendel, mit Versionsschluessel', () => {
