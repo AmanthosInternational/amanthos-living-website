@@ -38,6 +38,6 @@ test('terms and privacy describe both ways to pay, in the words of the payment i
   assert.match(agb, /entsteht die Buchung mit der erfolgreichen Zahlung/);
   assert.match(agb, /the booking is made with the successful payment/);
   assert.equal(agb.match(/90 (minutes|Minuten)/g).length, 2, 'the payment link keeps its 90 minutes');
-  for (const wort of ['Adyen N.V. (Netherlands)', 'Apaleo GmbH', 'for two hours at most', 'after 24 hours at the latest', 'after 14 days at the latest', 'Twint']) assert.ok(daten.includes(wort), wort);
+  for (const wort of ['Adyen N.V. (Netherlands)', 'Apaleo GmbH', 'for one hour at most', 'as a rule after 24 hours', 'as a rule after 14 days', 'kept like any other booking', 'Twint']) assert.ok(daten.includes(wort), wort);
   assert.doesNotMatch(agb + daten, /third-party payment processors/);
 });
