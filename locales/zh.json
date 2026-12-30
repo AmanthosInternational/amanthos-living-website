@@ -93,6 +93,7 @@
     "promo_placeholder": "输入优惠码",
     "pay_continue": "前往付款",
     "pay_hint": "您现在将以银行卡支付全额。如不付款，预订将在{frist}分钟后失效。",
+    "pay_hint_drin": "您现在将以银行卡或Twint支付全额。付款成功后，您的预订才会生效。",
     "pay_hint_free_until": "{datum}前可免费取消。",
     "pay_hint_language": "付款页面将以您浏览器的语言显示，您可以在该页面上更改语言。",
     "terms_note": "适用我们的预订条款。",

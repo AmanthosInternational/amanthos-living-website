@@ -93,6 +93,7 @@
     "promo_placeholder": "Inserisca il codice",
     "pay_continue": "Proceda al pagamento",
     "pay_hint": "L'intero importo si paga ora con carta. Senza pagamento la prenotazione scade dopo {frist} minuti.",
+    "pay_hint_drin": "L'intero importo si paga ora con carta o Twint. La prenotazione viene effettuata solo dopo il pagamento riuscito.",
     "pay_hint_free_until": "Cancellazione gratuita fino al {datum}.",
     "pay_hint_language": "La pagina di pagamento appare nella lingua del browser, che si può cambiare direttamente lì.",
     "terms_note": "Si applicano le nostre condizioni generali.",

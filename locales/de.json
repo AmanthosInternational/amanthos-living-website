@@ -93,6 +93,7 @@
     "promo_placeholder": "Code eingeben",
     "pay_continue": "Weiter zur Zahlung",
     "pay_hint": "Sie bezahlen jetzt den vollen Betrag per Karte. Ohne Zahlung verfällt die Reservierung nach {frist} Minuten.",
+    "pay_hint_drin": "Sie bezahlen jetzt den vollen Betrag per Karte oder Twint. Ihre Buchung entsteht erst mit der erfolgreichen Zahlung.",
     "pay_hint_free_until": "Kostenlose Stornierung bis {datum}.",
     "pay_hint_language": "Die Zahlungsseite erscheint in der Sprache Ihres Browsers, Sie können sie dort umstellen.",
     "terms_note": "Es gelten unsere Allgemeinen Gesch\u00e4ftsbedingungen (AGB).",

@@ -23,6 +23,9 @@ function parkpreis() {
 var selectedOffer = null;
 var currentOffers = [];
 var searchParams = {};
+var angebotsAntwort = null;   // letzte Antwort von /api/offers, sie sagt, ob in der Seite bezahlt wird
+var wieder = null;            // Auswahl und Angaben der letzten Zahlung (js/zahlung-angaben.js)
+var lande = window.location.search;  // Adresse, aus der Suche und Kampagne kommen
 var selectedExtras = { parking: false, towels: false, pillows: false };
 
 // Deep Link (Kontrakt K1b). Bleibt null, solange js/deeplink.js nicht geladen
@@ -1015,8 +1018,11 @@ function fetchOffers(retryCount) {
     if (guestForm) guestForm.style.display = 'none';
     if (bookingStatus) bookingStatus.style.display = 'none';
     selectedOffer = null;
+    angebotsAntwort = null;
     showSkeletonCards();
+    var wiederholt = !!wieder;
     setTimeout(function () {
+      if (wiederholt && selectedOffer) return;  // die Angaben stehen schon wieder da, dort bleibt der Gast
       bookingSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 100);
   }
@@ -1051,6 +1057,7 @@ function fetchOffers(retryCount) {
     fertig();
     offersLoading.style.display = 'none';
     currentOffers = data.offers || [];
+    angebotsAntwort = data;
     backendWarm = true;
     gtmPush('view_offers', {
       location: PROPERTIES[searchParams.propertyId] ? PROPERTIES[searchParams.propertyId].name : searchParams.propertyId,
@@ -1193,6 +1200,7 @@ function renderOffers(data) {
   });
 
   applyDeepLinkPreselect();
+  if (wieder) angabenEinsetzen();
   checkDeepLinkPrice();
 }
 
@@ -1399,6 +1407,9 @@ function selectOffer(index) {
   if (promoInp) promoInp.value = '';
   updatePriceDisplay();
   updatePriceSummary();
+  // Auf der Startseite haengt der Preis des Parkplatzes am gewaehlten Standort.
+  var parkingPrice = document.getElementById('parkingPrice');
+  if (parkingPrice && parkingPrice.firstChild) parkingPrice.firstChild.nodeValue = 'CHF ' + parkpreis() + ' ';
 
   gtmPush('select_offer', {
     rate_name: selectedOffer.ratePlanName || '',
@@ -1677,17 +1688,24 @@ function confirmBtnHtml() {
   // Geschuetzte Leerzeichen: am Handy bricht der Text nach dem Punkt um, nie im Betrag.
   return CONFIRM_ICON + escapeHtml(_polT('booking.pay_continue', 'Continue to payment') + '\u00A0\u00B7 ' + offerCurrency(selectedOffer) + '\u00A0' + total.toFixed(2));
 }
+// Zahlung in der eigenen Seite (js/zahlung-drin.js): das Modul entscheidet allein, aus der
+// Angebotsantwort. Fehlen das Modul, die Werte von Living oder das Feld, laeuft alles ueber
+// den Zahlungslink.
+function zahlungDrin() {
+  return !!window.amZahlungDrin && !!window.amZahlungDrinHaus && window.amZahlungDrin.moeglich(angebotsAntwort);
+}
 function payHintText() {
   var total = selectedOffer ? payTotal() : 0;
   if (!(total > 0)) return '';
+  var drin = zahlungDrin();
   var frist = (window.amZahlung && window.amZahlung.FRIST_MIN) || 90;
-  var text = _polT('booking.pay_hint', 'You pay the full amount by card now. Without payment the reservation expires after {frist} minutes.').replace('{frist}', String(frist));
+  var text = drin ? _polT('booking.pay_hint_drin', 'You pay the full amount by card or Twint now. Your booking is only made once the payment has gone through.') : _polT('booking.pay_hint', 'You pay the full amount by card now. Without payment the reservation expires after {frist} minutes.').replace('{frist}', String(frist));
   var fee = selectedOffer.cancellationFee || {};
   var due = selectedOffer.category !== 'Non-Refundable' && fee.dueDateTime ? formatPolicyDate(fee.dueDateTime) : '';
   if (due) text += ' ' + _polT('booking.pay_hint_free_until', 'Free cancellation until {datum}.').replace('{datum}', due);
   var tax = offerCityTax(selectedOffer);
   if (tax > 0) text += ' ' + _polT('booking.pay_hint_citytax', 'The city tax of {betrag} is charged separately.').replace('{betrag}', offerCurrency(selectedOffer) + ' ' + tax.toFixed(2));
-  text += ' ' + _polT('booking.pay_hint_language', 'The payment page opens in your browser\'s language, you can change it there.');
+  if (!drin) text += ' ' + _polT('booking.pay_hint_language', 'The payment page opens in your browser\'s language, you can change it there.');
   return text;
 }
 function updatePayHint() {
@@ -1720,9 +1738,6 @@ if (confirmBtn) {
       showStatus('error', window.t ? window.t('booking.validation_valid_email') : 'Please enter a valid email address.');
       return;
     }
-
-    confirmBtn.disabled = true;
-    confirmBtn.textContent = window.t ? window.t('booking.processing') : 'Processing...';
 
     gtmPush('submit_booking', {
       location: PROPERTIES[searchParams.propertyId] ? PROPERTIES[searchParams.propertyId].name : searchParams.propertyId,
@@ -1790,64 +1805,84 @@ if (confirmBtn) {
     if (deepLink && deepLink.source) payload.bookingSource = deepLink.source;
     if (deepLink && deepLink.campaign) payload.campaign = deepLink.campaign;
 
+    // Der Weg ueber den Zahlungslink: erst reservieren, dann zur Zahlungsseite.
+    function buchen() {
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = window.t ? window.t('booking.processing') : 'Processing...';
 
-    fetch(API_BASE + '/api/bookings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload),
-      mode: 'cors',
-    })
-    .then(function (res) {
-      return res.json().then(function (d) {
-        if (d && typeof d === 'object' && !res.ok) d.httpStatus = res.status;
-        return d;
-      });
-    })
-    .then(function (data) {
-      confirmBtn.disabled = false;
-      confirmBtn.innerHTML = confirmBtnHtml();
-
-      if (data.success) {
-        buchungAngelegt = true;
-        // Aus den bestaetigten Daten (Bauplan kauf-nach-zahlung, K7): total_price
-        // und currency werden hier auf data gemerkt, damit payment_completed
-        // spaeter denselben Betrag traegt, ohne ihn neu zu berechnen.
-        data.total_price = finalTotal;
-        data.currency = selectedOffer.totalGrossAmount ? selectedOffer.totalGrossAmount.currency : 'CHF';
-        data.gebucht_am = new Date().getTime();
-        gtmPush('booking_confirmed', {
-          booking_id: data.confirmationId || '',
-          total_price: finalTotal,
-          currency: data.currency,
-          promo_code: appliedPromo ? appliedPromo.code : ''
+      fetch(API_BASE + '/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        mode: 'cors',
+      })
+      .then(function (res) {
+        return res.json().then(function (d) {
+          if (d && typeof d === 'object' && !res.ok) d.httpStatus = res.status;
+          return d;
         });
+      })
+      .then(function (data) {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = confirmBtnHtml();
 
-        guestForm.querySelector('.form-grid').style.display = 'none';
-        guestForm.querySelector('.form-actions').style.display = 'none';
-        var payHintEl = document.getElementById('payHint');
-        if (payHintEl) payHintEl.hidden = true;
-        var payTermsEl = document.getElementById('payTerms');
-        if (payTermsEl) payTermsEl.hidden = true;
-        var promoSection = guestForm.querySelector('.promo-code-section');
-        if (promoSection) promoSection.style.display = 'none';
+        if (data.success) {
+          buchungAngelegt = true;
+          // Aus den bestaetigten Daten (Bauplan kauf-nach-zahlung, K7): total_price
+          // und currency werden hier auf data gemerkt, damit payment_completed
+          // spaeter denselben Betrag traegt, ohne ihn neu zu berechnen.
+          data.total_price = finalTotal;
+          data.currency = selectedOffer.totalGrossAmount ? selectedOffer.totalGrossAmount.currency : 'CHF';
+          data.gebucht_am = new Date().getTime();
+          gtmPush('booking_confirmed', {
+            booking_id: data.confirmationId || '',
+            total_price: finalTotal,
+            currency: data.currency,
+            promo_code: appliedPromo ? appliedPromo.code : ''
+          });
 
-        if (data.paymentRequired === false) {
-          showFreeBookingConfirmation(data.confirmationId, email);
-        } else if (data.paymentLink) {
-          goToPayment(data.paymentLink, email, data);
+          guestForm.querySelector('.form-grid').style.display = 'none';
+          guestForm.querySelector('.form-actions').style.display = 'none';
+          var payHintEl = document.getElementById('payHint');
+          if (payHintEl) payHintEl.hidden = true;
+          var payTermsEl = document.getElementById('payTerms');
+          if (payTermsEl) payTermsEl.hidden = true;
+          var promoSection = guestForm.querySelector('.promo-code-section');
+          if (promoSection) promoSection.style.display = 'none';
+
+          if (data.paymentRequired === false) {
+            showFreeBookingConfirmation(data.confirmationId, email);
+          } else if (data.paymentLink) {
+            goToPayment(data.paymentLink, email, data);
+          } else {
+            showPaymentRetry(data.confirmationId, email, data);
+          }
         } else {
-          showPaymentRetry(data.confirmationId, email, data);
+          gtmPush('booking_error', { error_message: data.error || 'Booking failed', step: 'confirm_booking' });
+          showStatus('error', bookingErrorText(data.httpStatus));
         }
-      } else {
-        gtmPush('booking_error', { error_message: data.error || 'Booking failed', step: 'confirm_booking' });
-        showStatus('error', bookingErrorText(data.httpStatus));
-      }
-    })
-    .catch(function (err) {
-      confirmBtn.disabled = false;
-      confirmBtn.innerHTML = confirmBtnHtml();
-      showStatus('error', window.t ? window.t('booking.error_connection') : 'Connection error. Please try again or contact us at info@amanthosliving.com.');
-      console.error('Booking error:', err);
+      })
+      .catch(function (err) {
+        confirmBtn.disabled = false;
+        confirmBtn.innerHTML = confirmBtnHtml();
+        showStatus('error', window.t ? window.t('booking.error_connection') : 'Connection error. Please try again or contact us at info@amanthosliving.com.');
+        console.error('Booking error:', err);
+      });
+    }
+
+    if (!zahlungDrin()) { buchen(); return; }
+    // In der Seite bezahlen: gebucht wird erst nach der Zahlung, der Server vergleicht die
+    // gezeigte Summe mit seiner eigenen. buchen() kommt hoechstens einmal und nur, solange
+    // kein Zahlversuch hinausging. Extras und Kinder gehen nur hier als eigene Felder mit.
+    var body = JSON.parse(JSON.stringify(payload));
+    body.upsells = Object.keys(selectedExtras).filter(function (k) { return selectedExtras[k]; });
+    body.children = parseInt(searchParams.children, 10) || 0;
+    drinGestartet = true;
+    angabenMerken([firstName, lastName, email, phone]);
+    drinEinrichten(offerCityTax(selectedOffer), offerCurrency(selectedOffer));
+    window.amZahlungDrin.starten({
+      behaelter: document.body, body: body, anzeige: Math.round(finalTotal * 100),
+      sprache: window.getLang ? window.getLang() : document.documentElement.lang, seite: 'start', rueckfall: buchen
     });
   });
 }
@@ -2158,13 +2193,53 @@ function deepLinkDate(iso) {
   return new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10), 12, 0, 0);
 }
 
+var GAST_FELDER = ['guest-first', 'guest-last', 'guest-email', 'guest-phone'];
+
+function angabenMerken(gast) {
+  try {
+    var felder = {};
+    GAST_FELDER.forEach(function (id, i) { felder[id] = gast[i]; });
+    var suche = ['arrival', 'departure', 'adults', 'children'].map(function (k) { return k + '=' + encodeURIComponent(searchParams[k] || 0); });
+    suche.push('property=' + encodeURIComponent(searchParams.propertyId), 'room=' + encodeURIComponent(selectedOffer.unitGroupId), 'rate=' + encodeURIComponent(selectedOffer.ratePlanId));
+    window.amZahlungAngaben.merken('start', {
+      suche: '?' + suche.concat(window.amZahlungAngaben.kampagne(lande) || []).join('&'),
+      extras: Object.keys(selectedExtras).filter(function (k) { return selectedExtras[k]; }), code: appliedPromo ? appliedPromo.code : ''
+    }, felder);
+  } catch (e) { /* ohne Merken zahlen */ }
+}
+
+// Einmal je Seitenaufruf, auf der Startseite auch fuer eine Zahlung, die auf der Seite eines
+// Hauses begann: von der Bank kommt der Gast immer dorthin zurueck.
+function angabenEinsetzen() {
+  var a = wieder.auswahl, gast = wieder.gast;
+  wieder = null;
+  GAST_FELDER.forEach(function (id) {
+    var feld = document.getElementById(id);
+    if (feld && typeof gast[id] === 'string') feld.value = gast[id];
+  });
+  if (!selectedOffer) return;
+  Object.keys(selectedExtras).forEach(function (k) {
+    var haken = document.getElementById('extra-' + k);
+    selectedExtras[k] = (a.extras || []).indexOf(k) >= 0;
+    if (haken) haken.checked = selectedExtras[k];
+  });
+  updateUpsellTotal();
+  var promo = document.getElementById('promoCodeInput');
+  if (a.code && promo) { promo.value = a.code; applyPromoCode(); }
+  showGuestForm();
+}
+
 function applyDeepLink() {
   if (deepLinkDone) return;
   deepLinkDone = true;
   try {
     if (!window.amDeepLink) return;
+    // Nach Ablehnung, Zurueck oder Neuladen laeuft die Auswahl der letzten Zahlung wie ein
+    // Direktlink: frische Angebote und Preise, danach stehen die Angaben wieder im Formular.
+    try { wieder = window.amZahlungAngaben.holen('start'); } catch (e) { wieder = null; }
+    if (wieder && wieder.auswahl.suche) lande = String(wieder.auswahl.suche); else wieder = null;
     // Belegungsgrenzen und Sprachen kommen aus dem Bestand, nicht aus dem Parser.
-    deepLink = window.amDeepLink.parse(window.location.search, {
+    deepLink = window.amDeepLink.parse(lande, {
       today: new Date(), properties: MAX_GUESTS, langs: window.amLangs || [], defaultProperty: null
     });
   } catch (e) {
@@ -2186,8 +2261,42 @@ function applyDeepLink() {
   schrittVomDeeplink = true;
   if (searchBtn) searchBtn.click();
   schrittVomDeeplink = false;
-  gtmPush('deeplink_applied', { step: 'deeplink', source: deepLink.source });
+  if (!wieder) gtmPush('deeplink_applied', { step: 'deeplink', source: deepLink.source });
 }
+
+// ========== ZAHLUNG IN DER SEITE ==========
+var drinGestartet = false;   // dieser Seitenaufruf hat die Zahlung geoeffnet
+
+// Das Modul meldet booking_confirmed und payment_completed selbst, je genau einmal. Hat dieser
+// Besuch gebucht, wird die Maske geleert: ein zweiter Klick soll nicht nochmals buchen.
+function drinEreignis(name, daten) {
+  gtmPush(name, daten);
+  if (name === 'booking_confirmed' && drinGestartet) resetBookingFlow();
+}
+
+// Werte von Living (js/zahlung-drin-living.js), der Dialog nennt eine separat belastete Kurtaxe.
+function drinEinrichten(kurtaxe, waehrung) {
+  var haus = window.amZahlungDrinHaus;
+  haus.api = API_BASE;
+  haus.ereignis = drinEreignis;
+  window.amZahlungDrin.einrichten(haus.mitKurtaxe(kurtaxe > 0 ? waehrung + ' ' + kurtaxe.toFixed(2) : ''));
+}
+
+// Nie zwei Dialoge: ist aus beiden Wegen etwas offen, wartet der Stand des Zahlungslinks
+// (js/zahlung.js) verborgen, bis der Dialog der neuen Zahlung zu ist.
+function einDialog() {
+  var alt = document.querySelector('.amz-grund'), neu = document.querySelector('.amzd-grund');
+  if (!alt || (alt.style.display === 'none') === !!neu) return;
+  alt.style.display = neu ? 'none' : '';
+  if (!neu && alt.firstChild) alt.firstChild.focus();
+}
+
+try {
+  if (window.amZahlungDrin && window.amZahlungDrinHaus) {
+    new MutationObserver(einDialog).observe(document.body, { childList: true });
+    drinEinrichten(0, '');
+  }
+} catch (e) { /* der Zahlungslink laeuft auch ohne die Zahlung in der Seite */ }
 
 // Stand einer offenen Zahlung nach der Rueckkehr oder beim naechsten Besuch (js/zahlung.js).
 if (window.amZahlung) window.amZahlung.einrichten({ api: API_BASE, ereignis: gtmPush, zurueck: nachZahlung });
