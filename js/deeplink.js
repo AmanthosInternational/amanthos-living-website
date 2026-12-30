@@ -111,9 +111,9 @@
     if (!arrival || !departure) return null;
     var today = midnight(cfg.today ? cfg.today : new Date());
     var a = midnight(arrival);
-    if (a < today || days(today, a) > MAX_LEAD_DAYS) return null;
+    if (a < today || days(today, a) > (cfg.maxLeadDays || MAX_LEAD_DAYS)) return null;
     var nights = days(a, midnight(departure));
-    if (nights < 1 || nights > MAX_NIGHTS) return null;
+    if (nights < 1 || nights > (cfg.maxNights || MAX_NIGHTS)) return null;
 
     var max = properties[property];
     var adults = toInt(value(params, 'adults'), 2);
@@ -142,7 +142,8 @@
   /**
    * parse(search, cfg)
    * search: Query-String der Seite, mit oder ohne fuehrendes Fragezeichen.
-   * cfg: { today: Date, properties: { <code>: <MAX> }, langs: [..], defaultProperty }
+   * cfg: { today: Date, properties: { <code>: <MAX> }, langs: [..], defaultProperty,
+   *        maxNights, maxLeadDays (beide optional, sonst die Grenzen fuer fremde Links) }
    * Quelle, Kampagne und Google-Werte kommen auch dann zurueck, wenn die Suche
    * ungueltig ist; ungueltige Daten heissen search null, nicht Fehler.
    */

@@ -18,7 +18,7 @@ const SPRACHEN = ['de', 'en', 'fr', 'it', 'ja', 'ko', 'zh'];
 const LOCALES = Object.fromEntries(SPRACHEN.map((l) => [l, JSON.parse(lies('locales/' + l + '.json'))]));
 const SEITEN = ['index.html', 'zurich/index.html', 'solothurn/index.html', 'nyon/index.html', 'appartements-nyon/index.html'];
 const FUNKTIONEN = ['_polT', 'formatPolicyDate', 'offerCityTax', 'offerRoomAmount', 'offerCurrency', 'getDiscountedTotal',
-  'payTotal', 'confirmBtnHtml', 'payHintText', 'updatePayHint', 'priceSummaryRow', 'updatePriceSummary'];
+  'payTotal', 'confirmBtnHtml', 'zahlungDrin', 'payHintText', 'updatePayHint', 'priceSummaryRow', 'updatePriceSummary'];
 
 function schneide(name) {
   const start = SRC.indexOf('\nfunction ' + name + '(');

@@ -93,6 +93,7 @@
     "promo_placeholder": "코드 입력",
     "pay_continue": "결제로 이동",
     "pay_hint": "지금 전체 금액을 카드로 결제합니다. 결제하지 않으면 예약은 {frist}분 후에 만료됩니다.",
+    "pay_hint_drin": "지금 전체 금액을 카드 또는 Twint로 결제합니다. 결제가 완료되어야 예약이 성립됩니다.",
     "pay_hint_free_until": "{datum}까지 무료로 취소할 수 있습니다.",
     "pay_hint_language": "결제 페이지는 브라우저 언어로 표시되며, 해당 페이지에서 언어를 변경할 수 있습니다.",
     "terms_note": "당사 이용약관이 적용됩니다.",
