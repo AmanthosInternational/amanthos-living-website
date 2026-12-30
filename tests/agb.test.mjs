@@ -31,3 +31,13 @@ test('reference above the last button on every booking page opens a new tab', ()
   }
   assert.match(lies('js/booking.js'), /payTermsEl\.hidden = true/);
 });
+
+test('terms and privacy describe both ways to pay, in the words of the payment inside the page', () => {
+  const agb = lies('terms/index.html'), daten = lies('privacy/index.html');
+  assert.equal(agb.match(/Twint/g).length, 2, 'once in each language');
+  assert.match(agb, /entsteht die Buchung mit der erfolgreichen Zahlung/);
+  assert.match(agb, /the booking is made with the successful payment/);
+  assert.equal(agb.match(/90 (minutes|Minuten)/g).length, 2, 'the payment link keeps its 90 minutes');
+  for (const wort of ['Adyen N.V. (Netherlands)', 'Apaleo GmbH', 'for two hours at most', 'after 24 hours at the latest', 'after 14 days at the latest', 'Twint']) assert.ok(daten.includes(wort), wort);
+  assert.doesNotMatch(agb + daten, /third-party payment processors/);
+});
