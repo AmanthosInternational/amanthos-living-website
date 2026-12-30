@@ -215,6 +215,9 @@ for (const [name, { oeffnen }] of Object.entries(SEITEN)) {
     assert.deepEqual([erste.sicht, erste.zahlwege(), zweite.sicht], ['gebucht', ['details'], 'gebucht']);
     assert.equal(erste.anzahl('payment_completed') + zweite.anzahl('payment_completed'), 1);
     assert.equal(erste.anzahl('booking_confirmed') + zweite.anzahl('booking_confirmed'), 1);
+    // Nach der Rueckkehr ist keine Suche ausgefuellt: das Haus der Conversion kommt aus dem Vorgang.
+    const kauf = erste.gtag.filter((a) => a[1] === 'conversion' && a[2].transaction_id);
+    assert.deepEqual(kauf.map((a) => a[2].id), ['GBAL']);
   });
 }
 

@@ -143,6 +143,8 @@ function ga4Event(name, data) {
 var ADS_CONVERSION_ID = 'AW-702540316';
 var ADS_CONVERSION_LABEL = 'u6kvCMyg1PgbEJzU_84C';
 
+var kaufHaus = '';   // Haus einer Zahlung in der Seite, nur waehrend ihrer Meldung gesetzt
+
 function adsEvent(name, data) {
   try {
     if (typeof window.gtag !== 'function') return;
@@ -155,7 +157,7 @@ function adsEvent(name, data) {
       transaction_id: d.booking_id || '',
       // Googles optionaler Hotel-Parameter: der Apaleo-Property-Code, zugleich
       // die Hotel-ID des Feeds. Reisedaten bleiben bewusst draussen.
-      id: searchParams.propertyId || ''
+      id: kaufHaus || searchParams.propertyId || ''
     });
   } catch (e) { /* Analytics darf die Buchungsstrecke nie brechen */ }
 }
@@ -2270,7 +2272,12 @@ var drinGestartet = false;   // dieser Seitenaufruf hat die Zahlung geoeffnet
 // Das Modul meldet booking_confirmed und payment_completed selbst, je genau einmal. Hat dieser
 // Besuch gebucht, wird die Maske geleert: ein zweiter Klick soll nicht nochmals buchen.
 function drinEreignis(name, daten) {
+  // Zurueck von Bank oder Twint ist keine Suche ausgefuellt, das Haus steht nur noch im Vorgang.
+  if (name === 'payment_completed') {
+    try { kaufHaus = JSON.parse(localStorage.getItem('amZahlungDrin.v1')).haus || ''; } catch (e) { /* dann aus der Suche */ }
+  }
   gtmPush(name, daten);
+  kaufHaus = '';
   if (name === 'booking_confirmed' && drinGestartet) resetBookingFlow();
 }
 
